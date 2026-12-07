@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070c">
+  <title>RIVAS BARBER | Reserva tu cita</title>
+  <style>
+    :root{--blue:#087cff;--blue2:#20a4ff;--silver:#c7d0dc;--bg:#05070c;--panel:#0c121d;--muted:#9aa8ba}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -15%,#102d50 0%,#05070c 48%);color:#f7f9fc;font-family:Arial,Helvetica,sans-serif}
+    .wrap{max-width:900px;margin:auto;padding:24px 16px 50px}
+    header{text-align:center;padding:26px 12px 22px}
+    .logo{width:118px;height:118px;border:2px solid var(--silver);border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;box-shadow:0 0 22px #087cff66,inset 0 0 20px #087cff33;background:linear-gradient(145deg,#121c2b,#03060b)}
+    .logo span{font-weight:900;font-size:42px;letter-spacing:-4px;color:#dce8f7;text-shadow:0 0 14px #168cff}
+    .eyebrow{color:var(--blue2);font-weight:700;letter-spacing:4px;font-size:11px}
+    h1{font-size:clamp(30px,7vw,48px);margin:8px 0 6px;letter-spacing:2px}
+    h1 b{color:var(--blue2)} .sub{color:var(--silver);margin:0}
+    .hours{margin:18px auto 0;color:#b9c6d6;font-size:13px}
+    .card{background:linear-gradient(145deg,#101927,#080d15);border:1px solid #24354b;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 12px 35px #0008}
+    h2{font-size:20px;margin:0 0 16px;color:#eaf3ff}
+    .services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+    .service{background:#080e18;border:1px solid #26364b;border-radius:12px;padding:13px}
+    .service strong{display:block;font-size:15px}.service small{color:var(--muted)}
+    .price{color:#45aaff;font-weight:800;font-size:19px;margin-top:7px}
+    label{display:block;color:#cbd6e4;font-size:13px;margin:13px 0 6px}
+    input,select,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #30435b;background:#050a12;color:white;font-size:16px}
+    button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:11px;background:linear-gradient(90deg,#0069df,#169cff);color:white;font-weight:800;font-size:16px;box-shadow:0 0 20px #087cff55}
+    button:disabled{opacity:.55}
+    .notice{font-size:12px;color:var(--muted);line-height:1.5}
+    #message{margin-top:14px;padding:12px;border-radius:10px;display:none;line-height:1.45}
+    #message.ok{display:block;background:#0d3023;color:#a8ffd4;border:1px solid #1e8d5c}
+    #message.err{display:block;background:#351313;color:#ffc0c0;border:1px solid #984040}
+    footer{text-align:center;color:#73849a;font-size:12px;padding:14px}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-label="RB"><span>RB</span></div>
+    <div class="eyebrow">THE REAL BARBER</div>
+    <h1>RIVAS <b>BARBER</b></h1>
+    <p class="sub">Reserva tu próxima cita</p>
+    <p class="hours">Martes a sábado · 9:00 AM – 7:00 PM<br>Cerrado domingo y lunes</p>
+  </header>
+  <section class="card">
+    <h2>Servicios y precios</h2>
+    <div id="services" class="services"><p class="notice">Cargando servicios...</p></div>
+  </section>
+  <section class="card">
+    <h2>Agenda tu cita</h2>
+    <form id="booking">
+      <label for="service">Servicio</label>
+      <select id="service" required><option value="">Selecciona un servicio</option></select>
+      <div class="grid">
+        <div><label for="name">Nombre</label><input id="name" autocomplete="name" required maxlength="100" placeholder="Tu nombre"></div>
+        <div><label for="phone">Teléfono</label><input id="phone" autocomplete="tel" required maxlength="30" placeholder="Tu teléfono"></div>
+      </div>
+      <div class="grid">
+        <div><label for="date">Fecha</label><input id="date" type="date" required></div>
+        <div><label for="time">Hora de inicio</label><select id="time" required><option value="">Selecciona primero la fecha</option></select></div>
+      </div>
+      <label for="notes">Notas (opcional)</label><textarea id="notes" maxlength="500" placeholder="Detalles adicionales"></textarea>
+      <button id="submit" type="submit">SOLICITAR CITA</button>
+      <div id="message" role="status"></div>
+      <p class="notice">La cita queda solicitada y pendiente de confirmación. La hora seleccionada es la hora de inicio; RIVAS BARBER confirmará la disponibilidad.</p>
+    </form>
+  </section>
+  <footer>© RIVAS BARBER · THE REAL BARBER</footer>
+</div>
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const SUPABASE_URL = 'https://lezhvbangkmizfwbogdi.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_dbFGIqurku6S8KuE2jr5Kg_thzZUdlh';
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const fallbackServices = [
+    {name:'Corte regular',price:30,duration_minutes:30},
+    {name:'Corte + barba',price:40,duration_minutes:40},
+    {name:'Barba',price:25,duration_minutes:20},
+    {name:'Cerquillo',price:25,duration_minutes:15},
+    {name:'Niños',price:25,duration_minutes:30},
+    {name:'Cejas',price:10,duration_minutes:10},
+    {name:'Diseños',price:10,duration_minutes:null}
+  ];
+  let services = [];
+  const $ = id => document.getElementById(id);
+  const money = n => '$' + Number(n).toFixed(2);
+  async function loadServices(){
+    const {data,error} = await supabase.from('barber_services')
+      .select('id,name,price,duration_minutes').eq('active',true).order('name');
+    services = (!error && data && data.length) ? data : fallbackServices;
+    $('services').innerHTML = services.map(s =>
+      `<div class="service"><strong>${escapeHtml(s.name)}</strong><small>${s.duration_minutes ? s.duration_minutes+' min' : 'Duración por confirmar'}</small><div class="price">${money(s.price)}${String(s.name).toLowerCase().includes('diseñ') ? ' en adelante' : ''}</div></div>`
+    ).join('');
+    $('service').innerHTML = '<option value="">Selecciona un servicio</option>' + services.map((s,i)=>
+      `<option value="${i}">${escapeHtml(s.name)} — ${money(s.price)}${String(s.name).toLowerCase().includes('diseñ')?' en adelante':''}</option>`
+    ).join('');
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function localDateString(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
+  const today = new Date();
+  $('date').min = localDateString(today);
+  $('date').addEventListener('change',()=>{
+    const val=$('date').value;
+    if(!val){$('time').innerHTML='<option value="">Selecciona primero la fecha</option>';return;}
+    const d=new Date(val+'T12:00:00');
+    if(d.getDay()===0 || d.getDay()===1){$('time').innerHTML='<option value="">Cerrado ese día</option>';return;}
+    const slots=[];
+    for(let mins=9*60;mins<19*60;mins+=30){
+      const hh=String(Math.floor(mins/60)).padStart(2,'0'),mm=String(mins%60).padStart(2,'0');
+      const h12=((Math.floor(mins/60)+11)%12)+1,ampm=mins<720?'AM':'PM';
+      slots.push(`<option value="${hh}:${mm}:00">${h12}:${mm} ${ampm}</option>`);
+    }
+    $('time').innerHTML='<option value="">Selecciona una hora</option>'+slots.join('');
+  });
+  $('booking').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=$('submit'),msg=$('message'),selected=services[Number($('service').value)];
+    msg.className='';msg.style.display='none';
+    if(!selected){show('Selecciona un servicio.','err');return;}
+    const date=$('date').value, time=$('time').value;
+    if(!date || !time){show('Selecciona una fecha y una hora disponibles dentro del horario.','err');return;}
+    const day=new Date(date+'T12:00:00').getDay();
+    if(day===0||day===1){show('RIVAS BARBER está cerrado domingo y lunes.','err');return;}
+    btn.disabled=true;btn.textContent='ENVIANDO...';
+    const payload={
+      customer_name:$('name').value.trim(),
+      customer_phone:$('phone').value.trim(),
+      service_name:selected.name,
+      appointment_date:date,
+      appointment_time:time,
+      notes:$('notes').value.trim() || null
+    };
+    const {error}=await supabase.from('appointments').insert(payload);
+    btn.disabled=false;btn.textContent='SOLICITAR CITA';
+    if(error){show('No se pudo enviar la cita. '+(error.message||'Verifica la conexión y vuelve a intentar.'),'err');return;}
+    $('booking').reset();$('date').min=localDateString(new Date());
+    $('time').innerHTML='<option value="">Selecciona primero la fecha</option>';
+    show('¡Solicitud enviada! Tu cita quedó pendiente de confirmación. Gracias por elegir RIVAS BARBER.','ok');
+  });
+  function show(t,c){$('message').textContent=t;$('message').className=c;$('message').style.display='block';}
+  loadServices();
+</script>
+</body>
+</html>
