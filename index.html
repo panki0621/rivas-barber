@@ -243,7 +243,6 @@ if (!data.length) {
   $('appointmentsList').innerHTML = '<p>No hay citas pendientes.</p>';
   return;
 }
-
 $('appointmentsList').innerHTML = data.map(c => `
   <div class="service" style="margin-bottom:12px">
     <strong>${escapeHtml(c.customer_name || '')}</strong>
@@ -252,7 +251,10 @@ $('appointmentsList').innerHTML = data.map(c => `
     <p>📅 ${escapeHtml(c.appointment_date || '')}</p>
     <p>🕒 ${escapeHtml(c.appointment_time || '')}</p>
     <p>Notas: ${escapeHtml(c.notes || 'Ninguna')}</p>
-    </div>
+    <p><strong>Estado: ${escapeHtml(c.status || 'Pending')}</strong></p>
+    <button type="button" class="statusButton" data-id="${escapeHtml(c.id)}" data-status="Confirmed">CONFIRMAR</button>
+    <button type="button" class="statusButton" data-id="${escapeHtml(c.id)}" data-status="Cancelled">CANCELAR</button>
+  </div>
 `).join('');
 }
   $('adminLogin').addEventListener('click', async () => {
