@@ -32,6 +32,30 @@
     #message.err{display:block;background:#351313;color:#ffc0c0;border:1px solid #984040}
     footer{text-align:center;color:#73849a;font-size:12px;padding:14px}
     @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+    .statusLabel {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.statusLabel.pending {
+  color: #ffd54a;
+  background: rgba(255,213,74,.12);
+  border: 1px solid #ffd54a;
+}
+
+.statusLabel.confirmed {
+  color: #32d17d;
+  background: rgba(50,209,125,.12);
+  border: 1px solid #32d17d;
+}
+
+.statusLabel.cancelled {
+  color: #ff5b6e;
+  background: rgba(255,91,110,.12);
+  border: 1px solid #ff5b6e;
+}
   </style>
 </head>
 <body>
@@ -258,7 +282,13 @@ $('appointmentsList').innerHTML = data.map(c => `
     <p>📅 ${escapeHtml(c.appointment_date || '')}</p>
     <p>🕒 ${escapeHtml(c.appointment_time || '')}</p>
     <p>Notas: ${escapeHtml(c.notes || 'Ninguna')}</p>
-    <p><strong>Estado: ${escapeHtml(c.status || 'Pending')}</strong></p>
+    <p><strong>Estado: <span class="statusLabel ${
+  c.status === 'Confirmed' ? 'confirmed' :
+  c.status === 'Cancelled' ? 'cancelled' : 'pending'
+}">${
+  c.status === 'Confirmed' ? 'CONFIRMADA' :
+  c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'
+}</span></strong></p>
     <button type="button" class="statusButton" data-id="${escapeHtml(c.id)}" data-status="Confirmed">CONFIRMAR</button>
     <button type="button" class="statusButton" data-id="${escapeHtml(c.id)}" data-status="Cancelled">CANCELAR</button>
   </div>
