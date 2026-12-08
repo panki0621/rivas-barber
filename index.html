@@ -76,12 +76,58 @@
   <input id="adminPassword" type="password" placeholder="Contraseña">
   <button type="button" id="adminLogin">ENTRAR A MI AGENDA</button>
   <div id="adminMessage" class="notice"></div>
+    <div class="card" id="passwordRecovery" style="display:none">
+  <h2>Crear nueva contraseña</h2>
+
+  <label for="newPassword">Nueva contraseña</label>
+  <input id="newPassword" type="password" minlength="8" placeholder="Mínimo 8 caracteres">
+
+  <label for="confirmPassword">Confirmar contraseña</label>
+  <input id="confirmPassword" type="password" minlength="8" placeholder="Repite la contraseña">
+
+  <button type="button" id="savePassword">GUARDAR NUEVA CONTRASEÑA</button>
+
+  <div id="passwordMessage" class="notice"></div>
+</div>
 </div>
 <script type="module">
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const SUPABASE_URL = 'https://lezhvbangkmizfwbogdi.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_dbFGIqurku6S8KuE2jr5Kg_thzZUdlh';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // Detectar recuperación de contraseña
+  const { data: recoveryData } = await supabase.auth.getSession();
+
+  if (window.location.hash.includes('type=recovery')) {
+    $('passwordRecovery').style.display = 'block';
+    $('passwordMessage').textContent = 'Escribe tu nueva contraseña.';
+  }
+
+  $('savePassword').addEventListener('click', async () => {
+    const password = $('newPassword').value;
+    const confirm = $('confirmPassword').value;
+
+    if (password.length < 8) {
+      $('passwordMessage').textContent = 'La contraseña debe tener al menos 8 caracteres.';
+      return;
+    }
+
+    if (password !== confirm) {
+      $('passwordMessage').textContent = 'Las contraseñas no coinciden.';
+      return;
+    }
+
+    const { error } = await supabase.auth.updateUser({
+      password: password
+    });
+
+    if (error) {
+      $('passwordMessage').textContent = 'Error: ' + error.message;
+      return;
+    }
+
+    $('passwordMessage').textContent = '¡Contraseña actualizada correctamente!';
+  });
   const fallbackServices = [
     {name:'Corte regular',price:30,duration_minutes:30},
     {name:'Corte + barba',price:40,duration_minutes:40},
