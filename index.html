@@ -76,6 +76,12 @@
   <input id="adminPassword" type="password" placeholder="Contraseña">
   <button type="button" id="adminLogin">ENTRAR A MI AGENDA</button>
   <div id="adminMessage" class="notice"></div>
+    <div class="card" id="adminAgenda" style="display:none">
+  <h2>AGENDA RIVAS BARBER</h2>
+  <div id="appointmentsList">
+    Cargando citas...
+  </div>
+</div>
     <div class="card" id="passwordRecovery" style="display:none">
   <h2>Crear nueva contraseña</h2>
 
@@ -232,11 +238,25 @@
     alert('Error cargando citas: ' + error.message);
     return;
   }
+    $('adminAgenda').style.display = 'block';
 
-  console.log('CITAS RIVAS BARBER:', data);
-  alert('Citas encontradas: ' + data.length);
+if (!data.length) {
+  $('appointmentsList').innerHTML = '<p>No hay citas pendientes.</p>';
+  return;
 }
-    $('adminLogin').addEventListener('click', async
+
+$('appointmentsList').innerHTML = data.map(c => `
+  <div class="service" style="margin-bottom:12px">
+    <strong>${escapeHtml(c.customer_name || '')}</strong>
+    <p>📞 ${escapeHtml(c.customer_phone || '')}</p>
+    <p>💈 ${escapeHtml(c.service_name || '')}</p>
+    <p>📅 ${escapeHtml(c.appointment_date || '')}</p>
+    <p>🕒 ${escapeHtml(c.appointment_time || '')}</p>
+    <p>Notas: ${escapeHtml(c.notes || 'Ninguna')}</p>
+    </div>
+`).join('');
+}
+  $('adminLogin').addEventListener('click', async () => {
     const email = $('adminEmail').value.trim();
     const password = $('adminPassword').value;
 
