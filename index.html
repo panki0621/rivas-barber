@@ -68,6 +68,15 @@
   </section>
   <footer>© RIVAS BARBER · THE REAL BARBER</footer>
 </div>
+  <div class="card">
+  <h2>Acceso de administrador</h2>
+  <label for="adminEmail">Correo electrónico</label>
+  <input id="adminEmail" type="email" placeholder="Correo de administrador">
+  <label for="adminPassword">Contraseña</label>
+  <input id="adminPassword" type="password" placeholder="Contraseña">
+  <button type="button" id="adminLogin">ENTRAR A MI AGENDA</button>
+  <div id="adminMessage" class="notice"></div>
+</div>
 <script type="module">
   import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
   const SUPABASE_URL = 'https://lezhvbangkmizfwbogdi.supabase.co';
@@ -174,7 +183,33 @@
     console.log('CITAS RIVAS BARBER:', data);
     alert('Citas encontradas: ' + data.length);
   }
+  $('adminLogin').addEventListener('click', async () => {
+    const email = $('adminEmail').value.trim();
+    const password = $('adminPassword').value;
 
+    if (!email || !password) {
+      $('adminMessage').textContent = 'Escribe tu correo y contraseña.';
+      return;
+    }
+
+    $('adminLogin').disabled = true;
+    $('adminMessage').textContent = 'Verificando acceso...';
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    $('adminLogin').disabled = false;
+
+    if (error) {
+      $('adminMessage').textContent = 'Error de acceso: ' + error.message;
+      return;
+    }
+
+    $('adminMessage').textContent = 'Acceso correcto. Cargando agenda...';
+    await loadAdminAppointments();
+  });
   window.loadAdminAppointments = loadAdminAppointments;
 </script>
 </body>
