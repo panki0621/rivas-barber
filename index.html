@@ -194,7 +194,14 @@
     };
     const {error}=await supabase.from('appointments').insert(payload);
     btn.disabled=false;btn.textContent='SOLICITAR CITA';
-    if(error){show('No se pudo enviar la cita. '+(error.message||'Verifica la conexión y vuelve a intentar.'),'err');return;}
+    if(error){
+  if(error.code === '23505'){
+    show('Esta hora ya está reservada. Por favor, selecciona otro horario.','err');
+  } else {
+    show('No se pudo enviar la cita. Verifica la conexión y vuelve a intentar.','err');
+  }
+  return;
+}
     $('booking').reset();$('date').min=localDateString(new Date());
     $('time').innerHTML='<option value="">Selecciona primero la fecha</option>';
     show('¡Solicitud enviada! Tu cita quedó pendiente de confirmación. Gracias por elegir RIVAS BARBER.','ok');
