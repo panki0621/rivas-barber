@@ -95,38 +95,6 @@
   const SUPABASE_URL = 'https://lezhvbangkmizfwbogdi.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_dbFGIqurku6S8KuE2jr5Kg_thzZUdlh';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    // Detectar recuperación de contraseña
-  const { data: recoveryData } = await supabase.auth.getSession();
-
-  if (window.location.hash.includes('type=recovery')) {
-    $('passwordRecovery').style.display = 'block';
-    $('passwordMessage').textContent = 'Escribe tu nueva contraseña.';
-  }
-
-  $('savePassword').addEventListener('click', async () => {
-    const password = $('newPassword').value;
-    const confirm = $('confirmPassword').value;
-
-    if (password.length < 8) {
-      $('passwordMessage').textContent = 'La contraseña debe tener al menos 8 caracteres.';
-      return;
-    }
-
-    if (password !== confirm) {
-      $('passwordMessage').textContent = 'Las contraseñas no coinciden.';
-      return;
-    }
-
-    const { error } = await supabase.auth.updateUser({
-      password: password
-    });
-
-    if (error) {
-      $('passwordMessage').textContent = 'Error: ' + error.message;
-      return;
-    }
-
-    $('passwordMessage').textContent = '¡Contraseña actualizada correctamente!';
   });
   const fallbackServices = [
     {name:'Corte regular',price:30,duration_minutes:30},
@@ -139,6 +107,38 @@
   ];
   let services = [];
   const $ = id => document.getElementById(id);
+    // Recuperación de contraseña
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      $('passwordRecovery').style.display = 'block';
+      $('passwordMessage').textContent = 'Escribe tu nueva contraseña.';
+    }
+  });
+
+  $('savePassword').addEventListener('click', async () => {
+    const password = $('newPassword').value;
+    const confirm = $('confirmPassword').value;
+    const msg = $('passwordMessage');
+
+    if (password.length < 8) {
+      msg.textContent = 'La contraseña debe tener al menos 8 caracteres.';
+      return;
+    }
+
+    if (password !== confirm) {
+      msg.textContent = 'Las contraseñas no coinciden.';
+      return;
+    }
+
+    const { error } = await supabase.auth.updateUser({ password });
+
+    if (error) {
+      msg.textContent = 'Error: ' + error.message;
+      return;
+    }
+
+    msg.textContent = '¡Contraseña actualizada correctamente!';
+  });
   const money = n => '$' + Number(n).toFixed(2);
   async function loadServices(){
     const {data,error} = await supabase.from('barber_services')
