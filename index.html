@@ -286,6 +286,28 @@ $('appointmentsList').innerHTML = data.map(c => `
 });
 
 window.loadAdminAppointments = loadAdminAppointments;
+  $('appointmentsList').addEventListener('click', async event => {
+  const button = event.target.closest('.statusButton');
+  if (!button) return;
+
+  const appointmentId = button.dataset.id;
+  const newStatus = button.dataset.status;
+
+  button.disabled = true;
+
+  const { error } = await supabase
+    .from('appointments')
+    .update({ status: newStatus })
+    .eq('id', appointmentId);
+
+  if (error) {
+    alert('No se pudo actualizar la cita: ' + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  await loadAdminAppointments();
+});
 </script>
 </body>
 </html>
