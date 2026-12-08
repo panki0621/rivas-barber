@@ -257,33 +257,34 @@ $('appointmentsList').innerHTML = data.map(c => `
 `).join('');
 }
   $('adminLogin').addEventListener('click', async () => {
-    const email = $('adminEmail').value.trim();
-    const password = $('adminPassword').value;
+  const email = $('adminEmail').value.trim();
+  const password = $('adminPassword').value;
 
-    if (!email || !password) {
-      $('adminMessage').textContent = 'Escribe tu correo y contraseña.';
-      return;
-    }
+  if (!email || !password) {
+    $('adminMessage').textContent = 'Escribe tu correo y contraseña.';
+    return;
+  }
 
-    $('adminLogin').disabled = true;
-    $('adminMessage').textContent = 'Verificando acceso...';
+  $('adminLogin').disabled = true;
+  $('adminMessage').textContent = 'Verificando acceso...';
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    $('adminLogin').disabled = false;
-
-    if (error) {
-      $('adminMessage').textContent = 'Error de acceso: ' + error.message;
-      return;
-    }
-
-    $('adminMessage').textContent = 'Acceso correcto. Cargando agenda...';
-    await loadAdminAppointments();
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
   });
-  window.loadAdminAppointments = loadAdminAppointments;
+
+  $('adminLogin').disabled = false;
+
+  if (error) {
+    $('adminMessage').textContent = 'Error de acceso: ' + error.message;
+    return;
+  }
+
+  $('adminMessage').textContent = 'Acceso correcto. Cargando agenda...';
+  await loadAdminAppointments();
+});
+
+window.loadAdminAppointments = loadAdminAppointments;
 </script>
 </body>
 </html>
