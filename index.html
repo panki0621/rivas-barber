@@ -367,6 +367,7 @@ $('appointmentsList').innerHTML = data.map(c => `
   }
 
   $('adminMessage').textContent = 'Acceso correcto. Cargando agenda...';
+    $('adminMenu').style.display = 'block';
   await loadAdminAppointments();
 });
 
