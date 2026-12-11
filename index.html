@@ -164,6 +164,36 @@
 
   <div id="priceMessage" class="notice"></div>
 </div>
+    <div class="card" id="servicesEditor" style="display:none">
+
+  <h2>💈 ADMINISTRAR SERVICIOS</h2>
+
+  <div id="manageServicesList">
+    Cargando servicios...
+  </div>
+
+  <h3>AÑADIR SERVICIO NUEVO</h3>
+
+  <label>Nombre del servicio</label>
+  <input id="newServiceName" placeholder="Nombre">
+
+  <label>Precio ($)</label>
+  <input id="newServicePrice" type="number" min="0" step="0.01">
+
+  <label>Duración (minutos)</label>
+  <input id="newServiceDuration" type="number" min="1">
+
+  <button type="button" id="addServiceButton">
+    AÑADIR SERVICIO
+  </button>
+
+  <button type="button" id="closeServices">
+    CERRAR
+  </button>
+
+  <div id="servicesMessage" class="notice"></div>
+
+</div>
     <div class="card" id="adminAgenda" style="display:none">
   <h2>AGENDA RIVAS BARBER</h2>
   <div id="appointmentsList">
