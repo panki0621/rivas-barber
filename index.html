@@ -359,6 +359,68 @@ $('appointmentsList').innerHTML = data.map(c => `
   </div>
 `).join('');
 }
+  // EDITOR DE PRECIOS RIVAS BARBER
+
+$('editPricesButton').addEventListener('click', () => {
+  $('priceEditor').style.display = 'block';
+
+  $('priceList').innerHTML = services.map(s => `
+    <div class="service" style="margin-bottom:12px">
+      <strong>${escapeHtml(s.name)}</strong>
+
+      <label>Nuevo precio ($)</label>
+
+      <input
+        type="number"
+        min="0"
+        step="0.01"
+        class="priceInput"
+        data-id="${escapeHtml(s.id)}"
+        value="${Number(s.price)}"
+      >
+    </div>
+  `).join('');
+});
+
+$('closePrices').addEventListener('click', () => {
+  $('priceEditor').style.display = 'none';
+});
+
+$('savePrices').addEventListener('click', async () => {
+  const inputs = document.querySelectorAll('.priceInput');
+
+  $('savePrices').disabled = true;
+  $('priceMessage').textContent = 'Guardando precios...';
+
+  for (const input of inputs) {
+    const price = Number(input.value);
+
+    if (!input.value.trim() || !Number.isFinite(price) || price < 0) {
+      $('priceMessage').textContent = 'Verifica los precios.';
+      $('savePrices').disabled = false;
+      return;
+    }
+
+    const { error } = await supabase
+      .from('barber_services')
+      .update({ price })
+      .eq('id', input.dataset.id);
+
+    if (error) {
+      $('priceMessage').textContent =
+        'Error guardando: ' + error.message;
+      $('savePrices').disabled = false;
+      return;
+    }
+  }
+
+  await loadServices();
+
+  $('priceMessage').textContent =
+    '¡Precios actualizados correctamente!';
+
+  $('savePrices').disabled = false;
+});
   $('adminLogin').addEventListener('click', async () => {
   const email = $('adminEmail').value.trim();
   const password = $('adminPassword').value;
