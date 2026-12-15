@@ -505,6 +505,9 @@ $('savePrices').addEventListener('click', async () => {
 });
 
 window.loadAdminAppointments = loadAdminAppointments;
+  $('agendaDate').addEventListener('change', () => {
+  loadAdminAppointments();
+});
   $('appointmentsList').addEventListener('click', async event => {
   const button = event.target.closest('.statusButton');
   if (!button) return;
