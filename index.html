@@ -358,11 +358,19 @@
     return;
   }
 
-  const { data, error } = await supabase
-    .from('appointments')
-    .select('*')
-    .order('appointment_date', { ascending: true })
-    .order('appointment_time', { ascending: true });
+  const agendaDate = $('agendaDate');
+
+if (!agendaDate.value) {
+  agendaDate.value = localDateString(new Date());
+}
+
+const selectedDate = agendaDate.value;
+
+const { data, error } = await supabase
+  .from('appointments')
+  .select('*')
+  .eq('appointment_date', selectedDate)
+  .order('appointment_time', { ascending: true });
 
   if (error) {
     alert('Error cargando citas: ' + error.message);
