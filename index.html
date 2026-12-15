@@ -548,6 +548,15 @@ $('manageServicesList').addEventListener('click', async function(event) {
   const card = button.closest('.service');
   const id = button.dataset.id;
 
+  const msg = $('servicesMessage');
+
+  msg.textContent = 'Botón detectado. Preparando actualización...';
+
+  if (!card || !id) {
+    msg.textContent = 'ERROR: No se encontró el servicio.';
+    return;
+  }
+
   const name = card.querySelector('.serviceName').value.trim();
   const priceValue = card.querySelector('.servicePrice').value;
   const durationValue = card.querySelector('.serviceDuration').value;
@@ -555,39 +564,43 @@ $('manageServicesList').addEventListener('click', async function(event) {
 
   if (!name || priceValue === '' || durationValue === '' ||
       Number(priceValue) < 0 || Number(durationValue) < 1) {
-    $('servicesMessage').textContent = 'Verifica los datos del servicio.';
+    msg.textContent = 'ERROR: Verifica nombre, precio y duración.';
     return;
   }
 
   button.disabled = true;
   button.textContent = 'GUARDANDO...';
-  $('servicesMessage').textContent = 'Guardando servicio...';
+  msg.textContent = 'Conectando con Supabase...';
 
   try {
-    const result = await supabase
+    const { data, error } = await supabase
       .from('barber_services')
       .update({
-        name: name,
+        name,
         price: Number(priceValue),
         duration_minutes: Number(durationValue),
-        active: active
+        active
       })
       .eq('id', id)
-      .select('id');
+      .select();
 
-    if (result.error) throw result.error;
+    if (error) {
+      throw error;
+    }
 
-    if (!result.data || result.data.length === 0) {
-      throw new Error('No se actualizó ningún servicio. Revisa los permisos.');
+    if (!data || data.length === 0) {
+      throw new Error('Supabase no actualizó ningún registro. Revisa los permisos RLS.');
     }
 
     await loadServices();
-    $('servicesMessage').textContent = '¡Servicio actualizado correctamente!';
+
+    msg.textContent = '¡ÉXITO! Servicio guardado correctamente.';
+
     button.textContent = 'GUARDADO ✓';
 
   } catch (error) {
-    $('servicesMessage').textContent = 'Error: ' + error.message;
-    button.textContent = 'GUARDAR SERVICIO';
+    msg.textContent = 'ERROR AL GUARDAR: ' + error.message;
+    button.textContent = 'REINTENTAR';
   }
 
   button.disabled = false;
