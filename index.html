@@ -283,20 +283,46 @@
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function localDateString(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
   const today = new Date();
-  $('date').min = localDateString(today);
-  $('date').addEventListener('change',()=>{
-    const val=$('date').value;
-    if(!val){$('time').innerHTML='<option value="">Selecciona primero la fecha</option>';return;}
-    const d=new Date(val+'T12:00:00');
-    if(d.getDay()===0 || d.getDay()===1){$('time').innerHTML='<option value="">Cerrado ese día</option>';return;}
-    const slots=[];
-    for(let mins=9*60;mins<19*60;mins+=30){
-      const hh=String(Math.floor(mins/60)).padStart(2,'0'),mm=String(mins%60).padStart(2,'0');
-      const h12=((Math.floor(mins/60)+11)%12)+1,ampm=mins<720?'AM':'PM';
-      slots.push(`<option value="${hh}:${mm}:00">${h12}:${mm} ${ampm}</option>`);
-    }
-    $('time').innerHTML='<option value="">Selecciona una hora</option>'+slots.join('');
-  });
+$('date').min = localDateString(today);
+
+function cargarHorarios() {
+  const val = $('date').value;
+
+  if (!val) {
+    $('time').innerHTML =
+      '<option value="">Selecciona primero la fecha</option>';
+    return;
+  }
+
+  const d = new Date(val + 'T12:00:00');
+
+  if (d.getDay() === 0 || d.getDay() === 1) {
+    $('time').innerHTML =
+      '<option value="">Cerrado ese día</option>';
+    return;
+  }
+
+  const slots = [];
+
+  for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
+    const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+    const mm = String(mins % 60).padStart(2, '0');
+
+    const h12 = ((Math.floor(mins / 60) + 11) % 12) + 1;
+    const ampm = mins < 720 ? 'AM' : 'PM';
+
+    slots.push(
+      `<option value="${hh}:${mm}:00">${h12}:${mm} ${ampm}</option>`
+    );
+  }
+
+  $('time').innerHTML =
+    '<option value="">Selecciona una hora</option>' +
+    slots.join('');
+}
+
+$('date').addEventListener('input', cargarHorarios);
+$('date').addEventListener('change', cargarHorarios);
   $('booking').addEventListener('submit',async e=>{
     e.preventDefault();
     const btn=$('submit'),msg=$('message'),selected=services[Number($('service').value)];
