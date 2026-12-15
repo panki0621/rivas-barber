@@ -437,6 +437,7 @@ for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
               <strong>${escapeHtml(c.customer_name || '')}</strong>
               <p>💈 ${escapeHtml(c.service_name || '')}</p>
               <p>📞 ${escapeHtml(c.customer_phone || '')}</p>
+              <p>📝 Nota: ${escapeHtml(c.notes || 'Sin notas')}</p>
 
               <span class="statusLabel ${
                 c.status === 'Confirmed' ? 'confirmed' :
