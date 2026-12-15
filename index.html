@@ -355,6 +355,92 @@ for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
 $('blockTime').innerHTML =
   '<option value="">Selecciona una hora</option>' +
   blockTimeOptions.join('');
+  async function cargarHorasBloqueadas() {
+  const fecha = $('blockDate').value;
+  const lista = $('blockedTimesList');
+
+  lista.innerHTML = '';
+
+  if (!fecha) return;
+
+  const { data, error } = await supabase
+    .from('blocked_times')
+    .select('*')
+    .eq('blocked_date', fecha)
+    .order('blocked_time');
+
+  if (error) {
+    $('scheduleMessage').textContent = 'Error cargando las horas bloqueadas.';
+    return;
+  }
+
+  if (!data.length) {
+    lista.textContent = 'No hay horas bloqueadas para este día.';
+    return;
+  }
+
+  data.forEach(hora => {
+    const fila = document.createElement('div');
+    fila.style.margin = '10px 0';
+
+    const texto = document.createElement('span');
+    texto.textContent = hora.blocked_time.slice(0, 5) +
+      (hora.reason ? ' — ' + hora.reason : ' ');
+
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.textContent = '🔓 ABRIR';
+    boton.style.marginLeft = '10px';
+
+    boton.addEventListener('click', async () => {
+      const { error } = await supabase
+        .from('blocked_times')
+        .delete()
+        .eq('id', hora.id);
+
+      if (error) {
+        $('scheduleMessage').textContent = 'No se pudo abrir la hora.';
+        return;
+      }
+
+      $('scheduleMessage').textContent = 'Hora abierta nuevamente.';
+      cargarHorasBloqueadas();
+    });
+
+    fila.append(texto, boton);
+    lista.appendChild(fila);
+  });
+}
+
+$('blockDate').addEventListener('change', cargarHorasBloqueadas);
+
+$('blockTimeButton').addEventListener('click', async () => {
+  const fecha = $('blockDate').value;
+  const hora = $('blockTime').value;
+  const motivo = $('blockReason').value.trim();
+
+  if (!fecha || !hora) {
+    $('scheduleMessage').textContent = 'Selecciona una fecha y una hora.';
+    return;
+  }
+
+  const { error } = await supabase
+    .from('blocked_times')
+    .insert({
+      blocked_date: fecha,
+      blocked_time: hora,
+      reason: motivo || null
+    });
+
+  if (error) {
+    $('scheduleMessage').textContent = 'No se pudo bloquear. Puede que esa hora ya esté bloqueada.';
+    return;
+  }
+
+  $('scheduleMessage').textContent = '¡Hora bloqueada correctamente!';
+  $('blockReason').value = '';
+  cargarHorasBloqueadas();
+});
 
 function cargarHorarios() {
   const val = $('date').value;
