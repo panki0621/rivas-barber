@@ -337,6 +337,24 @@
   function localDateString(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
   const today = new Date();
 $('date').min = localDateString(today);
+  $('blockDate').min = localDateString(today);
+
+const blockTimeOptions = [];
+
+for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  const h12 = ((Math.floor(mins / 60) + 11) % 12) + 1;
+  const ampm = mins < 720 ? 'AM' : 'PM';
+
+  blockTimeOptions.push(
+    `<option value="${hh}:${mm}:00">${h12}:${mm} ${ampm}</option>`
+  );
+}
+
+$('blockTime').innerHTML =
+  '<option value="">Selecciona una hora</option>' +
+  blockTimeOptions.join('');
 
 function cargarHorarios() {
   const val = $('date').value;
