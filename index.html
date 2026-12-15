@@ -453,6 +453,16 @@ $('savePrices').addEventListener('click', async () => {
   $('savePrices').disabled = 
   false;
 });
+  $('openAgendaButton').addEventListener('click', () => {
+  const agenda = $('adminAgenda');
+
+  agenda.style.display = 'block';
+
+  agenda.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+});
   $('adminLogin').addEventListener('click', async () => {
   const email = $('adminEmail').value.trim();
   const password = $('adminPassword').value;
