@@ -378,67 +378,69 @@ const { data, error } = await supabase
   }
     $('adminAgenda').style.display = 'block';
 
-if (!data.length) {
-  $('appointmentsList').innerHTML =
-    '<p>No hay citas para este día.</p>';
-} else {
+const slots = [];
 
-  $('appointmentsList').innerHTML = data.map(c => {
-    const parts = String(c.appointment_time || '').split(':');
-    const hour = Number(parts[0]);
-    const minutes = parts[1] || '00';
+for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  const time = `${hh}:${mm}`;
 
-    const displayTime = hour > 12
-      ? `${hour - 12}:${minutes} PM`
-      : hour === 12
-        ? `12:${minutes} PM`
-        : hour === 0
-          ? `12:${minutes} AM`
-          : `${hour}:${minutes} AM`;
+  const hour = Math.floor(mins / 60);
 
-    return `
-      <div class="service" style="margin-bottom:15px;border-left:4px solid #087cff;padding:16px">
+  const displayTime = hour > 12
+    ? `${hour - 12}:${mm} PM`
+    : hour === 12
+      ? `12:${mm} PM`
+      : `${hour}:${mm} AM`;
 
-        <div style="font-size:22px;font-weight:800;color:#45aaff">
-          🕒 ${displayTime}
-        </div>
+  const appointments = data.filter(c =>
+    String(c.appointment_time).slice(0, 5) === time
+  );
 
-        <h3 style="margin:12px 0 8px">
-          ${escapeHtml(c.customer_name || '')}
-        </h3>
+  slots.push(`
+    <div style="display:grid;grid-template-columns:85px 1fr;gap:10px;border-bottom:1px solid #26364b;padding:12px 0">
 
-        <p>💈 ${escapeHtml(c.service_name || '')}</p>
-        <p>📞 ${escapeHtml(c.customer_phone || '')}</p>
-        <p>📅 ${escapeHtml(c.appointment_date || '')}</p>
-
-        <p>Notas: ${escapeHtml(c.notes || 'Ninguna')}</p>
-
-        <p><strong>Estado:
-          <span class="statusLabel ${
-            c.status === 'Confirmed' ? 'confirmed' :
-            c.status === 'Cancelled' ? 'cancelled' : 'pending'
-          }">${
-            c.status === 'Confirmed' ? 'CONFIRMADA' :
-            c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'
-          }</span>
-        </strong></p>
-
-        <button type="button" class="statusButton"
-          data-id="${escapeHtml(c.id)}" data-status="Confirmed">
-          CONFIRMAR
-        </button>
-
-        <button type="button" class="statusButton"
-          data-id="${escapeHtml(c.id)}" data-status="Cancelled">
-          CANCELAR
-        </button>
-
+      <div style="color:#45aaff;font-weight:800">
+        ${displayTime}
       </div>
-    `;
-  }).join('');
-}
+
+      <div>
+        ${appointments.length
+          ? appointments.map(c => `
+            <div class="service" style="margin-bottom:8px;border-left:4px solid #087cff">
+              <strong>${escapeHtml(c.customer_name || '')}</strong>
+              <p>💈 ${escapeHtml(c.service_name || '')}</p>
+              <p>📞 ${escapeHtml(c.customer_phone || '')}</p>
+
+              <span class="statusLabel ${
+                c.status === 'Confirmed' ? 'confirmed' :
+                c.status === 'Cancelled' ? 'cancelled' : 'pending'
+              }">
+                ${c.status === 'Confirmed' ? 'CONFIRMADA' :
+                  c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'}
+              </span>
+
+              <button type="button" class="statusButton"
+                data-id="${escapeHtml(c.id)}" data-status="Confirmed">
+                CONFIRMAR
+              </button>
+
+              <button type="button" class="statusButton"
+                data-id="${escapeHtml(c.id)}" data-status="Cancelled">
+                CANCELAR
+              </button>
+            </div>
+          `).join('')
+          : '<span style="color:#73849a">Disponible</span>'}
+      </div>
+
+    </div>
+  `);
 }
 
+$('appointmentsList').innerHTML = slots.join('');
+
+}
 // EDITOR DE PRECIOS RIVAS BARBER
   // EDITOR DE PRECIOS RIVAS BARBER
 
