@@ -173,6 +173,27 @@
 <button type="button" id="openAgendaButton">📅 MI AGENDA</button>
 
 </div>
+    <div class="card" id="scheduleEditor" style="display:none;margin-top:20px">
+  <h2>🕒 CONTROL DE HORARIOS</h2>
+
+  <label>Seleccionar fecha:</label>
+  <input type="date" id="blockDate">
+
+  <label>Seleccionar hora:</label>
+  <select id="blockTime">
+    <option value="">Selecciona una hora</option>
+  </select>
+
+  <label>Motivo (opcional):</label>
+  <input type="text" id="blockReason" placeholder="Ej. Cita personal">
+
+  <button type="button" id="blockTimeButton">
+    🔒 BLOQUEAR HORA
+  </button>
+
+  <div id="blockedTimesList"></div>
+  <p id="scheduleMessage"></p>
+</div>
     <div class="card" id="priceEditor" style="display:none">
   <h2>💲 EDITAR PRECIOS</h2>
 
@@ -249,6 +270,13 @@
   const SUPABASE_URL = 'https://lezhvbangkmizfwbogdi.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_dbFGIqurku6S8KuE2jr5Kg_thzZUdlh';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  document.getElementById('manageScheduleButton').addEventListener('click', () => {
+  document.getElementById('priceEditor').style.display = 'none';
+  document.getElementById('servicesEditor').style.display = 'none';
+  document.getElementById('adminAgenda').style.display = 'none';
+
+  document.getElementById('scheduleEditor').style.display = 'block';
+});
   
   const fallbackServices = [
     {name:'Corte regular',price:30,duration_minutes:30},
