@@ -442,7 +442,7 @@ $('blockTimeButton').addEventListener('click', async () => {
   cargarHorasBloqueadas();
 });
 
-function cargarHorarios() {
+async function cargarHorarios() {
   const val = $('date').value;
 
   if (!val) {
