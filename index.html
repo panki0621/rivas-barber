@@ -516,6 +516,26 @@ $('date').addEventListener('change', cargarHorarios);
       appointment_time:time,
       notes:$('notes').value.trim() || null
     };
+    const { data: blockedCheck, error: blockedError } = await supabase
+  .from('blocked_times')
+  .select('id')
+  .eq('blocked_date', date)
+  .eq('blocked_time', time)
+  .maybeSingle();
+
+if (blockedError) {
+  btn.disabled = false;
+  btn.textContent = 'SOLICITAR CITA';
+  show('No se pudo verificar la disponibilidad. Intenta nuevamente.', 'err');
+  return;
+}
+
+if (blockedCheck) {
+  btn.disabled = false;
+  btn.textContent = 'SOLICITAR CITA';
+  show('Esta hora está bloqueada. Selecciona otra hora.', 'err');
+  return;
+}
     const {error}=await supabase.from('appointments').insert(payload);
     btn.disabled=false;btn.textContent='SOLICITAR CITA';
     if(error){
