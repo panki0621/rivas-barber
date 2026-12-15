@@ -143,9 +143,7 @@
 
   <button type="button">🛍️ ADMINISTRAR PRODUCTOS</button>
 
-  <button type="button">📸 ADMINISTRAR FOTOS</button>
-
-  <button type="button">📅 MI AGENDA</button>
+  <button type="button">📸 ADMINISTRAR FOTOS<button type="button" id="openAgendaButton">📅 MI AGENDA</button>
 
 </div>
     <div class="card" id="priceEditor" style="display:none">
@@ -450,7 +448,8 @@ $('savePrices').addEventListener('click', async () => {
   $('priceMessage').textContent =
     '¡Precios actualizados correctamente!';
 
-  $('savePrices').disabled = false;
+  $('savePrices').disabled = 
+  false;
 });
   $('adminLogin').addEventListener('click', async () => {
   const email = $('adminEmail').value.trim();
