@@ -380,27 +380,59 @@ const { data, error } = await supabase
 
 if (!data.length) {
   $('appointmentsList').innerHTML = '<p>No hay citas pendientes.</p>';
-  return;
-}
-$('appointmentsList').innerHTML = data.map(c => `
-  <div class="service" style="margin-bottom:12px">
-    <strong>${escapeHtml(c.customer_name || '')}</strong>
-    <p>📞 ${escapeHtml(c.customer_phone || '')}</p>
-    <p>💈 ${escapeHtml(c.service_name || '')}</p>
-    <p>📅 ${escapeHtml(c.appointment_date || '')}</p>
-    <p>🕒 ${escapeHtml(c.appointment_time || '')}</p>
-    <p>Notas: ${escapeHtml(c.notes || 'Ninguna')}</p>
-    <p><strong>Estado: <span class="statusLabel ${
-  c.status === 'Confirmed' ? 'confirmed' :
-  c.status === 'Cancelled' ? 'cancelled' : 'pending'
-}">${
-  c.status === 'Confirmed' ? 'CONFIRMADA' :
-  c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'
-}</span></strong></p>
-    <button type="button" class="statusButton" data-id="${escapeHtml(c.id)}" data-status="Confirmed">CONFIRMAR</button>
-    <button type="button" class="statusButton" data-id="${escapeHtml(c.id)}" data-status="Cancelled">CANCELAR</button>
-  </div>
-`).join('');
+
+  $('appointmentsList').innerHTML = data.map(c => {
+  const parts = String(c.appointment_time || '').split(':');
+  const hour = Number(parts[0]);
+  const minutes = parts[1] || '00';
+  const displayTime = hour > 12
+    ? `${hour - 12}:${minutes} PM`
+    : hour === 12
+      ? `12:${minutes} PM`
+      : hour === 0
+        ? `12:${minutes} AM`
+        : `${hour}:${minutes} AM`;
+
+  return `
+    <div class="service" style="margin-bottom:15px;border-left:4px solid #087cff;padding:16px">
+
+      <div style="font-size:22px;font-weight:800;color:#45aaff">
+        🕒 ${displayTime}
+      </div>
+
+      <h3 style="margin:12px 0 8px">
+        ${escapeHtml(c.customer_name || '')}
+      </h3>
+
+      <p>💈 ${escapeHtml(c.service_name || '')}</p>
+      <p>📞 ${escapeHtml(c.customer_phone || '')}</p>
+      <p>📅 ${escapeHtml(c.appointment_date || '')}</p>
+
+      <p>Notas: ${escapeHtml(c.notes || 'Ninguna')}</p>
+
+      <p><strong>Estado:
+        <span class="statusLabel ${
+          c.status === 'Confirmed' ? 'confirmed' :
+          c.status === 'Cancelled' ? 'cancelled' : 'pending'
+        }">${
+          c.status === 'Confirmed' ? 'CONFIRMADA' :
+          c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'
+        }</span>
+      </strong></p>
+
+      <button type="button" class="statusButton"
+        data-id="${escapeHtml(c.id)}" data-status="Confirmed">
+        CONFIRMAR
+      </button>
+
+      <button type="button" class="statusButton"
+        data-id="${escapeHtml(c.id)}" data-status="Cancelled">
+        CANCELAR
+      </button>
+
+    </div>
+  `;
+}).join('');
 }
   // EDITOR DE PRECIOS RIVAS BARBER
 
