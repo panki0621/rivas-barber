@@ -285,6 +285,66 @@ style="background:linear-gradient(90deg,#087c35,#20b957)">
 
   document.getElementById('scheduleEditor').style.display = 'block';
 });
+  // BLOQUEAR DÍA COMPLETO
+$('blockDayButton').addEventListener('click', async () => {
+  const fecha = $('blockDate').value;
+
+  if (!fecha) {
+    $('scheduleMessage').textContent = 'Selecciona una fecha.';
+    return;
+  }
+
+  const { data: existente } = await supabase
+    .from('blocked_times')
+    .select('id')
+    .eq('blocked_date', fecha)
+    .eq('blocked_time', '00:00:00')
+    .maybeSingle();
+
+  if (existente) {
+    $('scheduleMessage').textContent = 'Ese día ya está bloqueado.';
+    return;
+  }
+
+  const { error } = await supabase
+    .from('blocked_times')
+    .insert({
+      blocked_date: fecha,
+      blocked_time: '00:00:00',
+      reason: 'DÍA COMPLETO'
+    });
+
+  if (error) {
+    $('scheduleMessage').textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  $('scheduleMessage').textContent =
+    '¡DÍA COMPLETO BLOQUEADO CORRECTAMENTE!';
+});
+
+// ABRIR DÍA COMPLETO
+$('openDayButton').addEventListener('click', async () => {
+  const fecha = $('blockDate').value;
+
+  if (!fecha) {
+    $('scheduleMessage').textContent = 'Selecciona una fecha.';
+    return;
+  }
+
+  const { error } = await supabase
+    .from('blocked_times')
+    .delete()
+    .eq('blocked_date', fecha)
+    .eq('blocked_time', '00:00:00');
+
+  if (error) {
+    $('scheduleMessage').textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  $('scheduleMessage').textContent = '¡Día abierto nuevamente!';
+});
   
   const fallbackServices = [
     {name:'Corte regular',price:30,duration_minutes:30},
