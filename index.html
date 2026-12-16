@@ -520,6 +520,24 @@ async function cargarHorarios() {
   }
 
   const d = new Date(val + 'T12:00:00');
+  const { data: diaBloqueado, error: errorDia } = await supabase
+  .from('blocked_times')
+  .select('id')
+  .eq('blocked_date', val)
+  .eq('blocked_time', '00:00:00')
+  .maybeSingle();
+
+if (errorDia) {
+  $('time').innerHTML =
+    '<option value="">No se pudo verificar el día</option>';
+  return;
+}
+
+if (diaBloqueado) {
+  $('time').innerHTML =
+    '<option value="">DÍA COMPLETO BLOQUEADO</option>';
+  return;
+}
 
   if (d.getDay() === 0 || d.getDay() === 1) {
     $('time').innerHTML =
