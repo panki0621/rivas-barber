@@ -278,6 +278,7 @@ style="background:linear-gradient(90deg,#087c35,#20b957)">
   const SUPABASE_URL = 'https://lezhvbangkmizfwbogdi.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_dbFGIqurku6S8KuE2jr5Kg_thzZUdlh';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = id => document.getElementById(id);
   document.getElementById('manageScheduleButton').addEventListener('click', () => {
   document.getElementById('priceEditor').style.display = 'none';
   document.getElementById('servicesEditor').style.display = 'none';
