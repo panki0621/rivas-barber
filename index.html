@@ -592,6 +592,22 @@ $('date').addEventListener('change', cargarHorarios);
     if(!date || !time){show('Selecciona una fecha y una hora disponibles dentro del horario.','err');return;}
     const day=new Date(date+'T12:00:00').getDay();
     if(day===0||day===1){show('RIVAS BARBER está cerrado domingo y lunes.','err');return;}
+    const { data: bloqueoDia, error: errorBloqueoDia } = await supabase
+  .from('blocked_times')
+  .select('id')
+  .eq('blocked_date', date)
+  .eq('blocked_time', '00:00:00')
+  .maybeSingle();
+
+if (errorBloqueoDia || bloqueoDia) {
+  show(
+    errorBloqueoDia
+      ? 'No se pudo verificar la disponibilidad.'
+      : 'Este día está bloqueado. Selecciona otra fecha.',
+    'err'
+  );
+  return;
+}
     btn.disabled=true;btn.textContent='ENVIANDO...';
     const payload={
       customer_name:$('name').value.trim(),
