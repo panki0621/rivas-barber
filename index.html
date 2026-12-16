@@ -357,7 +357,6 @@ $('openDayButton').addEventListener('click', async () => {
     {name:'Diseños',price:10,duration_minutes:null}
   ];
   let services = [];
-  const $ = id => document.getElementById(id);
     // Recuperación de contraseña
   supabase.auth.onAuthStateChange((event) => {
     if (event === 'PASSWORD_RECOVERY') {
