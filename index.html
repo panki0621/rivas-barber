@@ -716,6 +716,25 @@ if (blockedCheck) {
   }
   return;
 }
+    // ENVIAR NOTIFICACIONES POR CORREO CON RESEND
+
+try {
+  const { data: emailResult, error: emailError } =
+    await supabase.functions.invoke('send-emails', {
+      body: payload
+    });
+
+  if (emailError) {
+    console.error('Error enviando correos:', emailError);
+  } else if (!emailResult?.success) {
+    console.error('Error de Resend:', emailResult?.error);
+  } else {
+    console.log('Correos enviados correctamente.');
+  }
+
+} catch (emailError) {
+  console.error('Error de notificaciones:', emailError);
+}
     $('booking').reset();$('date').min=localDateString(new Date());
     $('time').innerHTML='<option value="">Selecciona primero la fecha</option>';
     show('¡Solicitud enviada! Tu cita quedó pendiente de confirmación. Gracias por elegir RIVAS BARBER.','ok');
