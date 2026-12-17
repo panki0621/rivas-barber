@@ -876,6 +876,30 @@ window.loadAdminAppointments = loadAdminAppointments;
   $('agendaDate').addEventListener('change', () => {
   loadAdminAppointments();
 });
+  // NAVEGACIÓN DE LA AGENDA
+
+$('previousAgendaDay').addEventListener('click', () => {
+  const fecha = $('agendaDate').value;
+  const date = new Date(fecha + 'T12:00:00');
+  date.setDate(date.getDate() - 1);
+
+  $('agendaDate').value = localDateString(date);
+  loadAdminAppointments();
+});
+
+$('todayAgendaDay').addEventListener('click', () => {
+  $('agendaDate').value = localDateString(new Date());
+  loadAdminAppointments();
+});
+
+$('nextAgendaDay').addEventListener('click', () => {
+  const fecha = $('agendaDate').value;
+  const date = new Date(fecha + 'T12:00:00');
+  date.setDate(date.getDate() + 1);
+
+  $('agendaDate').value = localDateString(date);
+  loadAdminAppointments();
+});
   $('appointmentsList').addEventListener('click', async event => {
   const button = event.target.closest('.statusButton');
   if (!button) return;
