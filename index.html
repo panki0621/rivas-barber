@@ -816,30 +816,43 @@ for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
       <div>
         ${appointments.length
           ? appointments.map(c => `
-            <div class="service" style="margin-bottom:8px;border-left:4px solid #087cff">
-              <strong>${escapeHtml(c.customer_name || '')}</strong>
-              <p>💈 ${escapeHtml(c.service_name || '')}</p>
-              <p>📞 ${escapeHtml(c.customer_phone || '')}</p>
-              <p>📝 Nota: ${escapeHtml(c.notes || 'Sin notas')}</p>
+            <div class="service appointment-card" style="margin-bottom:8px;border-left:4px solid #087cff">
 
-              <span class="statusLabel ${
-                c.status === 'Confirmed' ? 'confirmed' :
-                c.status === 'Cancelled' ? 'cancelled' : 'pending'
-              }">
-                ${c.status === 'Confirmed' ? 'CONFIRMADA' :
-                  c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'}
-              </span>
+  <strong>${escapeHtml(c.customer_name || '')}</strong>
 
-              <button type="button" class="statusButton"
-                data-id="${escapeHtml(c.id)}" data-status="Confirmed">
-                CONFIRMAR
-              </button>
+  <p>💈 ${escapeHtml(c.service_name || '')}</p>
 
-              <button type="button" class="statusButton"
-                data-id="${escapeHtml(c.id)}" data-status="Cancelled">
-                CANCELAR
-              </button>
-            </div>
+  <span class="statusLabel ${
+    c.status === 'Confirmed' ? 'confirmed' :
+    c.status === 'Cancelled' ? 'cancelled' : 'pending'
+  }">
+    ${c.status === 'Confirmed' ? 'CONFIRMADA' :
+      c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'}
+  </span>
+
+  <details style="margin-top:12px">
+    <summary style="color:#45aaff;cursor:pointer;font-weight:bold">
+      VER DETALLES DE LA CITA
+    </summary>
+
+    <p>📞 Teléfono: ${escapeHtml(c.customer_phone || 'No disponible')}</p>
+    <p>📧 Correo: ${escapeHtml(c.customer_email || 'No disponible')}</p>
+    <p>📅 Fecha: ${escapeHtml(c.appointment_date || '')}</p>
+    <p>🕒 Hora: ${escapeHtml(String(c.appointment_time || '').slice(0,5))}</p>
+    <p>📝 Notas: ${escapeHtml(c.notes || 'Sin notas')}</p>
+  </details>
+
+  <button type="button" class="statusButton"
+    data-id="${escapeHtml(c.id)}" data-status="Confirmed">
+    CONFIRMAR
+  </button>
+
+  <button type="button" class="statusButton"
+    data-id="${escapeHtml(c.id)}" data-status="Cancelled">
+    CANCELAR
+  </button>
+
+</div>
           `).join('')
           : '<span style="color:#73849a">Disponible</span>'}
       </div>
