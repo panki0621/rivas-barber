@@ -745,7 +745,15 @@ if (blockedCheck) {
 try {
   const { data: emailResult, error: emailError } =
     await supabase.functions.invoke('send-emails', {
-      body: payload
+      body: {
+  customerName: payload.customer_name,
+  customerEmail: payload.customer_email,
+  customerPhone: payload.customer_phone,
+  serviceName: payload.service_name,
+  appointmentDate: payload.appointment_date,
+  appointmentTime: payload.appointment_time,
+  notes: payload.notes
+}
     });
 
   if (emailError) {
