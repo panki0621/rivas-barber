@@ -1214,6 +1214,33 @@ $('nextAgendaDay').addEventListener('click', () => {
 
   await loadAdminAppointments();
 });
+  $(‘appointmentsList’).addEventListener(‘click’, async event => {
+const button = event.target.closest(’.paymentButton’);
+if (!button) return;
+
+const appointmentId = button.dataset.id;
+
+if (!confirm(’¿Confirmas que recibiste el pago de esta cita?’)) {
+return;
+}
+
+button.disabled = true;
+button.textContent = ‘GUARDANDO…’;
+
+const { error } = await supabase
+.from(‘appointments’)
+.update({ payment_status: ‘paid’ })
+.eq(‘id’, appointmentId);
+
+if (error) {
+alert(’No se pudo registrar el pago: ’ + error.message);
+button.disabled = false;
+button.textContent = ‘💵 MARCAR COMO PAGADA’;
+return;
+}
+
+await loadAdminAppointments();
+});
   // ADMINISTRAR SERVICIOS
 $('manageServicesButton').addEventListener('click', async () => {
   $('servicesEditor').style.display = 'block';
