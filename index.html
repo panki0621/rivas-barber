@@ -833,7 +833,51 @@ $('agendaSummary').innerHTML = `
     <span style="color:#ff5b6e">🔴 CANCELADAS: ${canceladas}</span>
   </div>
 `;
+// CONTADOR DE INGRESOS DEL DÍA
 
+const { data: serviciosIngresos, error: errorServicios } = await supabase
+  .from('barber_services')
+  .select('name, price');
+
+if (errorServicios) {
+  $('agendaRevenueSummary').textContent =
+    'No se pudieron cargar los precios de los servicios.';
+} else {
+
+  const precios = {};
+
+  serviciosIngresos.forEach(s => {
+    precios[s.name.trim().toLowerCase()] = Number(s.price) || 0;
+  });
+
+  let ingresosConfirmados = 0;
+  let dineroPendiente = 0;
+
+  data.forEach(c => {
+    const nombreServicio = String(c.service_name || '').trim().toLowerCase();
+    const precio = precios[nombreServicio] || 0;
+
+    if (c.status === 'Confirmed') {
+      ingresosConfirmados += precio;
+    } else if (c.status !== 'Cancelled') {
+      dineroPendiente += precio;
+    }
+  });
+
+  const totalPotencial = ingresosConfirmados + dineroPendiente;
+
+  $('agendaRevenueSummary').innerHTML = `
+    <div style="background:#101d2d;border:1px solid #263d59;border-radius:12px;padding:14px;text-align:center;color:#dce8f7;margin-bottom:15px">
+      <strong>💰 INGRESOS DEL DÍA</strong>
+      <p style="color:#32d17d">🟢 CONFIRMADOS: $${ingresosConfirmados.toFixed(2)}</p>
+      <p style="color:#ffd54a">🟡 PENDIENTES: $${dineroPendiente.toFixed(2)}</p>
+      <hr style="border-color:#263d59">
+      <strong style="font-size:20px;color:#45aaff">
+        TOTAL POTENCIAL: $${totalPotencial.toFixed(2)}
+      </strong>
+    </div>
+  `;
+}
 const slots = [];
 
 for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
