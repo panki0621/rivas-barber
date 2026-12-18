@@ -836,7 +836,7 @@ $('agendaSummary').innerHTML = `
     <span style="color:#ff5b6e">🔴 CANCELADAS: ${canceladas}</span>
   </div>
 `;
-// CONTADOR DE INGRESOS DEL DÍA
+// RESUMEN FINANCIERO DIARIO, SEMANAL Y MENSUAL
 
 const { data: serviciosIngresos, error: errorServicios } = await supabase
   .from('barber_services')
@@ -844,7 +844,7 @@ const { data: serviciosIngresos, error: errorServicios } = await supabase
 
 if (errorServicios) {
   $('agendaRevenueSummary').textContent =
-    'No se pudieron cargar los precios de los servicios.';
+    'No se pudieron cargar los precios.';
 } else {
 
   const precios = {};
@@ -853,36 +853,130 @@ if (errorServicios) {
     precios[s.name.trim().toLowerCase()] = Number(s.price) || 0;
   });
 
-  let ingresosConfirmados = 0;
-  let dineroPendiente = 0;
+  function calcularIngresos(citas) {
+    let confirmados = 0;
+    let pendientes = 0;
 
-  data.forEach(c => {
-    const nombreServicio = String(c.service_name || '').trim().toLowerCase();
-    const precio = precios[nombreServicio] || 0;
+    citas.forEach(c => {
+      const nombre = String(c.service_name || '').trim().toLowerCase();
+      const precio = precios[nombre] || 0;
 
-    if (c.status === 'Confirmed') {
-      ingresosConfirmados += precio;
-    } else if (c.status !== 'Cancelled') {
-      dineroPendiente += precio;
-    }
-  });
+      if (c.status === 'Confirmed') {
+        confirmados += precio;
+      } else if (c.status !== 'Cancelled') {
+        pendientes += precio;
+      }
+    });
 
-  const totalPotencial = ingresosConfirmados + dineroPendiente;
+    return {
+      confirmados,
+      pendientes,
+      total: confirmados + pendientes
+    };
+  }
 
-  $('agendaRevenueSummary').innerHTML = `
-    <div style="background:#101d2d;border:1px solid #263d59;border-radius:12px;padding:14px;text-align:center;color:#dce8f7;margin-bottom:15px">
-      <strong>💰 INGRESOS DEL DÍA</strong>
-      <p style="color:#32d17d">🟢 CONFIRMADOS: $${ingresosConfirmados.toFixed(2)}</p>
-      <p style="color:#ffd54a">🟡 PENDIENTES: $${dineroPendiente.toFixed(2)}</p>
-      <hr style="border-color:#263d59">
-      <strong style="font-size:20px;color:#45aaff">
-        TOTAL POTENCIAL: $${totalPotencial.toFixed(2)}
-      </strong>
-    </div>
-  `;
+  function mostrarIngresos(id, titulo, ingresos) {
+    $(id).innerHTML = `
+      <div style="background:#101d2d;border:1px solid #263d59;
+      border-radius:12px;padding:14px;text-align:center;
+      color:#dce8f7;margin-bottom:15px">
+
+        <strong>${titulo}</strong>
+
+        <p style="color:#32d17d">
+          🟢 CONFIRMADOS: $${ingresos.confirmados.toFixed(2)}
+        </p>
+
+        <p style="color:#ffd54a">
+          🟡 PENDIENTES: $${ingresos.pendientes.toFixed(2)}
+        </p>
+
+        <hr style="border-color:#263d59">
+
+        <strong style="font-size:20px;color:#45aaff">
+          TOTAL POTENCIAL: $${ingresos.total.toFixed(2)}
+        </strong>
+      </div>
+    `;
+  }
+
+  // INGRESOS DEL DÍA
+
+  mostrarIngresos(
+    'agendaRevenueSummary',
+    '💰 INGRESOS DEL DÍA',
+    calcularIngresos(data)
+  );
+
+  // FECHAS DE LA SEMANA COMERCIAL (MARTES A SÁBADO)
+
+  const fechaSeleccionada = new Date(selectedDate + 'T12:00:00');
+
+  const inicioSemana = new Date(fechaSeleccionada);
+
+  const diferencia = (fechaSeleccionada.getDay() + 5) % 7;
+
+  inicioSemana.setDate(inicioSemana.getDate() - diferencia);
+
+  const finSemana = new Date(inicioSemana);
+  finSemana.setDate(finSemana.getDate() + 4);
+
+  const fechaInicioSemana = localDateString(inicioSemana);
+  const fechaFinSemana = localDateString(finSemana);
+
+  // CONSULTAR CITAS DE LA SEMANA
+
+  const { data: citasSemana, error: errorSemana } = await supabase
+    .from('appointments')
+    .select('service_name,status,appointment_date')
+    .gte('appointment_date', fechaInicioSemana)
+    .lte('appointment_date', fechaFinSemana);
+
+  if (errorSemana) {
+    $('weeklyRevenueSummary').textContent =
+      'No se pudo cargar el resumen semanal.';
+  } else {
+    mostrarIngresos(
+      'weeklyRevenueSummary',
+      '📅 INGRESOS SEMANALES',
+      calcularIngresos(citasSemana || [])
+    );
+  }
+
+  // FECHAS DEL MES
+
+  const inicioMes = new Date(
+    fechaSeleccionada.getFullYear(),
+    fechaSeleccionada.getMonth(),
+    1
+  );
+
+  const finMes = new Date(
+    fechaSeleccionada.getFullYear(),
+    fechaSeleccionada.getMonth() + 1,
+    0
+  );
+
+  // CONSULTAR CITAS DEL MES
+
+  const { data: citasMes, errorMes } = await supabase
+    .from('appointments')
+    .select('service_name,status,appointment_date')
+    .gte('appointment_date', localDateString(inicioMes))
+    .lte('appointment_date', localDateString(finMes));
+
+  if (errorMes) {
+    $('monthlyRevenueSummary').textContent =
+      'No se pudo cargar el resumen mensual.';
+  } else {
+    mostrarIngresos(
+      'monthlyRevenueSummary',
+      '🗓️ INGRESOS MENSUALES',
+      calcularIngresos(citasMes || [])
+    );
+  }
 }
-const slots = [];
-
+    const slots = [];
 for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
   const hh = String(Math.floor(mins / 60)).padStart(2, '0');
   const mm = String(mins % 60).padStart(2, '0');
