@@ -806,6 +806,32 @@ const { data, error } = await supabase
     return;
   }
     $('adminAgenda').style.display = 'block';
+    // FECHA Y RESUMEN DE LA AGENDA
+
+const fechaAgenda = new Date(selectedDate + 'T12:00:00');
+
+$('agendaSelectedDate').textContent =
+  fechaAgenda.toLocaleDateString('es-PR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).toUpperCase();
+
+const totalCitas = data.length;
+const pendientes = data.filter(c => c.status !== 'Confirmed' && c.status !== 'Cancelled').length;
+const confirmadas = data.filter(c => c.status === 'Confirmed').length;
+const canceladas = data.filter(c => c.status === 'Cancelled').length;
+
+$('agendaSummary').innerHTML = `
+  <strong>RESUMEN DEL DÍA</strong>
+  <div style="display:flex;justify-content:space-around;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <span>📋 TOTAL: ${totalCitas}</span>
+    <span style="color:#ffd54a">🟡 PENDIENTES: ${pendientes}</span>
+    <span style="color:#32d17d">🟢 CONFIRMADAS: ${confirmadas}</span>
+    <span style="color:#ff5b6e">🔴 CANCELADAS: ${canceladas}</span>
+  </div>
+`;
 
 const slots = [];
 
