@@ -1426,6 +1426,7 @@ $('managePhotosButton').addEventListener('click', () => {
   $('adminAgenda').style.display = 'none';
 
   $('photosEditor').style.display = 'block';
+  loadGalleryPhotos();
 
   $('photosEditor').scrollIntoView({
     behavior: 'smooth',
