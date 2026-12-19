@@ -1487,6 +1487,48 @@ async function loadGalleryPhotos() {
     gallery.appendChild(img);
   });
 }
+  // SUBIR FOTOGRAFIAS A SUPABASE
+
+$('uploadPhotosButton').addEventListener('click', async () => {
+  const input = $('photoUpload');
+  const message = $('photosMessage');
+  const files = input.files;
+
+  if (!files.length) {
+    message.textContent = 'Selecciona al menos una fotografía.';
+    return;
+  }
+
+  message.textContent = 'Subiendo fotografías...';
+
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) {
+      message.textContent = 'Solo se permiten imágenes.';
+      return;
+    }
+
+    const fileName = Date.now() + '-' +
+      file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+    const { error } = await supabase
+      .storage
+      .from('rivas-gallery')
+      .upload(fileName, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (error) {
+      message.textContent = 'Error: ' + error.message;
+      return;
+    }
+  }
+
+  input.value = '';
+  message.textContent = '¡Fotografías subidas correctamente!';
+
+  await loadGalleryPhotos();
+});
 </script>
 </body>
 </html>
