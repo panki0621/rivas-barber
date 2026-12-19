@@ -1484,7 +1484,33 @@ async function loadGalleryPhotos() {
     img.style.margin = '8px';
     img.style.borderRadius = '10px';
 
-    gallery.appendChild(img);
+    gallery.appendChild(img); 
+    const deleteButton = document.createElement('button');
+
+deleteButton.textContent = 'ELIMINAR FOTO';
+deleteButton.type = 'button';
+
+deleteButton.addEventListener('click', async () => {
+  if (!confirm('¿Seguro que deseas eliminar esta fotografía?')) {
+    return;
+  }
+
+  const { error } = await supabase
+    .storage
+    .from('rivas-gallery')
+    .remove([file.name]);
+
+  if (error) {
+    alert('Error eliminando fotografía: ' + error.message);
+    return;
+  }
+
+  alert('Fotografía eliminada correctamente.');
+
+  await loadGalleryPhotos();
+});
+
+gallery.appendChild(deleteButton);
   });
 }
   // SUBIR FOTOGRAFIAS A SUPABASE
