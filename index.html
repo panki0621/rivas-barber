@@ -1417,6 +1417,27 @@ $('addServiceButton').addEventListener('click', async () => {
 $('closeServices').addEventListener('click', () => {
   $('servicesEditor').style.display = 'none';
 });
+  // ABRIR ADMINISTRADOR DE FOTOS
+
+$('managePhotosButton').addEventListener('click', () => {
+  $('priceEditor').style.display = 'none';
+  $('servicesEditor').style.display = 'none';
+  $('scheduleEditor').style.display = 'none';
+  $('adminAgenda').style.display = 'none';
+
+  $('photosEditor').style.display = 'block';
+
+  $('photosEditor').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+});
+
+// CERRAR ADMINISTRADOR DE FOTOS
+
+$('closePhotos').addEventListener('click', () => {
+  $('photosEditor').style.display = 'none';
+});
 </script>
 </body>
 </html>
