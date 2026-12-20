@@ -1258,82 +1258,55 @@ $('nextAgendaDay').addEventListener('click', () => {
   $('agendaDate').value = localDateString(date);
   loadAdminAppointments();
 });
-  $(‘appointmentsList’).addEventListener(‘click’, async event => {
-const button = event.target.closest(’.statusButton’);
-if (!button) return;
-
-const appointmentId = button.dataset.id;
-const newStatus = button.dataset.status;
-
-button.disabled = true;
-
-const { error } = await supabase
-.from(‘appointments’)
-.update({ status: newStatus })
-.eq(‘id’, appointmentId);
-
-if (error) {
-alert(’No se pudo actualizar la cita: ’ + error.message);
-button.disabled = false;
-return;
-}
-
-if (newStatus === ‘Confirmed’) {
-const { data: appointment, error: appointmentError } = await supabase
-.from(‘appointments’)
-.select(‘customer_name, customer_email, customer_phone, service_name, appointment_date, appointment_time, notes’)
-.eq(‘id’, appointmentId)
-.single();
-
-if (appointmentError) {
-  alert('La cita se confirmó, pero no se pudieron obtener los datos para enviar el correo.');
-} else {
-  const { error: emailError } = await supabase.functions.invoke('send-emails', {
-    body: {
-      emailType: 'confirmation',
-      customerName: appointment.customer_name,
-      customerEmail: appointment.customer_email,
-      customerPhone: appointment.customer_phone,
-      serviceName: appointment.service_name,
-      appointmentDate: appointment.appointment_date,
-      appointmentTime: appointment.appointment_time,
-      notes: appointment.notes
-    }
-  });
-  if (emailError) {
-    alert('La cita se confirmó, pero hubo un problema enviando el correo.');
-  } else {
-    alert('¡Cita confirmada! Se solicitó el envío del correo al cliente.');
-  }
-}
-
-}
-
-await loadAdminAppointments();
-});
-  $('appointmentsList').addEventListener('click', async event => {
-  const button = event.target.closest('.paymentButton');
+ $('appointmentsList').addEventListener('click', async event => {
+  const button = event.target.closest('.statusButton');
   if (!button) return;
 
   const appointmentId = button.dataset.id;
-
-  if (!confirm('¿Confirmas que recibiste el pago de esta cita?')) {
-    return;
-  }
+  const newStatus = button.dataset.status;
 
   button.disabled = true;
-  button.textContent = 'GUARDANDO...';
 
   const { error } = await supabase
     .from('appointments')
-    .update({ payment_status: 'paid' })
+    .update({ status: newStatus })
     .eq('id', appointmentId);
 
   if (error) {
-    alert('No se pudo registrar el pago: ' + error.message);
+    alert('No se pudo actualizar la cita: ' + error.message);
     button.disabled = false;
-    button.textContent = '💵 MARCAR COMO PAGADA';
     return;
+  }
+
+  if (newStatus === 'Confirmed') {
+    const { data: appointment, error: appointmentError } = await supabase
+      .from('appointments')
+      .select('customer_name, customer_email, customer_phone, service_name, appointment_date, appointment_time, notes')
+      .eq('id', appointmentId)
+      .single();
+
+    if (appointmentError) {
+      alert('La cita se confirmó, pero no se pudieron obtener los datos para enviar el correo.');
+    } else {
+      const { error: emailError } = await supabase.functions.invoke('send-emails', {
+        body: {
+          emailType: 'confirmation',
+          customerName: appointment.customer_name,
+          customerEmail: appointment.customer_email,
+          customerPhone: appointment.customer_phone,
+          serviceName: appointment.service_name,
+          appointmentDate: appointment.appointment_date,
+          appointmentTime: appointment.appointment_time,
+          notes: appointment.notes
+        }
+      });
+
+      if (emailError) {
+        alert('La cita se confirmó, pero hubo un problema enviando el correo.');
+      } else {
+        alert('¡Cita confirmada! Se solicitó el envío del correo al cliente.');
+      }
+    }
   }
 
   await loadAdminAppointments();
