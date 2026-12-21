@@ -714,6 +714,7 @@ async function cargarHorarios() {
       .from('appointments')
 .select('appointment_time, service_name')
       .eq('appointment_date', val)
+    .neq('status', 'Cancelled')
   ]);
 
   if (blockedError || appointmentsError) {
