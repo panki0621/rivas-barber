@@ -1531,6 +1531,11 @@ $('closePhotos').addEventListener('click', () => {
   // CARGAR FOTOGRAFIAS DE SUPABASE
   
 // GALERÍA PÚBLICA RIVAS BARBER
+  $('viewPhotosButton').addEventListener('click', () => {
+  $('publicGallerySection').scrollIntoView({
+    behavior: 'smooth'
+  });
+});
 async function loadPublicGallery() {
   const gallery = $('publicGallery');
 
