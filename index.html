@@ -707,7 +707,7 @@ async function cargarHorarios() {
 
     supabase
       .from('appointments')
-      .select('appointment_time')
+.select('appointment_time, service_name')
       .eq('appointment_date', val)
   ]);
 
