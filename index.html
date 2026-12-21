@@ -1532,7 +1532,11 @@ $('closePhotos').addEventListener('click', () => {
   
 // GALERÍA PÚBLICA RIVAS BARBER
   $('viewPhotosButton').addEventListener('click', () => {
-  $('publicGallerySection').scrollIntoView({
+  const gallery = $('publicGallerySection');
+
+  gallery.style.display = 'block';
+
+  gallery.scrollIntoView({
     behavior: 'smooth'
   });
 });
