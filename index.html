@@ -728,11 +728,24 @@ async function cargarHorarios() {
     )
   );
 
-  const occupiedSet = new Set(
-    (appointments || []).map(item =>
-      item.appointment_time.slice(0, 5)
-    )
-  );
+const occupiedSet = new Set();
+
+(appointments || []).forEach(item => {
+  const horaInicio = item.appointment_time.slice(0, 5);
+  const [horas, minutos] = horaInicio.split(':').map(Number);
+
+  const servicio = services.find(s => s.name === item.service_name);
+  const duracion = Number(servicio?.duration_minutes || 30);
+
+  const inicio = horas * 60 + minutos;
+  const fin = inicio + duracion;
+
+  for (let t = inicio; t < fin; t += 30) {
+    const h = String(Math.floor(t / 60)).padStart(2, '0');
+    const m = String(t % 60).padStart(2, '0');
+    occupiedSet.add(`${h}:${m}`);
+  }
+});
 
   const slots = [];
 
