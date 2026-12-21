@@ -669,30 +669,70 @@ async function cargarHorarios() {
   }
 
   const d = new Date(val + 'T12:00:00');
-  const { data: diaBloqueado, error: errorDia } = await supabase
-  .from('blocked_times')
-  .select('id')
-  .eq('blocked_date', val)
-  .eq('blocked_time', '00:00:00')
-  .maybeSingle();
-
-if (errorDia) {
-  $('time').innerHTML =
-    '<option value="">No se pudo verificar el día</option>';
-  return;
-}
-
-if (diaBloqueado) {
-  $('time').innerHTML =
-    '<option value="">DÍA COMPLETO BLOQUEADO</option>';
-  return;
-}
 
   if (d.getDay() === 0 || d.getDay() === 1) {
     $('time').innerHTML =
       '<option value="">Cerrado ese día</option>';
     return;
   }
+
+  const { data: diaBloqueado, error: errorDia } = await supabase
+    .from('blocked_times')
+    .select('id')
+    .eq('blocked_date', val)
+    .eq('blocked_time', '00:00:00')
+    .maybeSingle();
+
+  if (errorDia) {
+    console.error(errorDia);
+    $('time').innerHTML =
+      '<option value="">No se pudo verificar el día</option>';
+    return;
+  }
+
+  if (diaBloqueado) {
+    $('time').innerHTML =
+      '<option value="">DÍA COMPLETO BLOQUEADO</option>';
+    return;
+  }
+
+  const [
+    { data: blockedTimes, error: blockedError },
+    { data: appointments, error: appointmentsError }
+  ] = await Promise.all([
+    supabase
+      .from('blocked_times')
+      .select('blocked_time')
+      .eq('blocked_date', val),
+
+    supabase
+      .from('appointments')
+      .select('appointment_time')
+      .eq('appointment_date', val)
+  ]);
+
+  if (blockedError || appointmentsError) {
+    console.error('Error verificando horarios:', {
+      blockedError,
+      appointmentsError
+    });
+
+    $('time').innerHTML =
+      '<option value="">No se pudo verificar la disponibilidad</option>';
+    return;
+  }
+
+  const blockedSet = new Set(
+    (blockedTimes || []).map(item =>
+      item.blocked_time.slice(0, 5)
+    )
+  );
+
+  const occupiedSet = new Set(
+    (appointments || []).map(item =>
+      item.appointment_time.slice(0, 5)
+    )
+  );
 
   const slots = [];
 
@@ -703,33 +743,27 @@ if (diaBloqueado) {
     const h12 = ((Math.floor(mins / 60) + 11) % 12) + 1;
     const ampm = mins < 720 ? 'AM' : 'PM';
 
-    slots.push(
-      `<option value="${hh}:${mm}:00">${h12}:${mm} ${ampm}</option>`
-    );
-  }
-const { data: blockedTimes, error } = await supabase
-  .from('blocked_times')
-  .select('blocked_time')
-  .eq('blocked_date', val);
+    const hora = `${hh}:${mm}`;
+    const horaTexto = `${h12}:${mm} ${ampm}`;
 
-if (!error && blockedTimes) {
-  const blockedSet = new Set(
-    blockedTimes.map(item => item.blocked_time.slice(0, 5))
-  );
+    const ocupado =
+      blockedSet.has(hora) || occupiedSet.has(hora);
 
-  for (let i = slots.length - 1; i >= 0; i--) {
-    const match = slots[i].match(/value="([^"]+)"/);
-
-    if (match && blockedSet.has(match[1].slice(0, 5))) {
-      slots.splice(i, 1);
+    if (ocupado) {
+      slots.push(
+        `<option value="${hora}:00" disabled>❌ ${horaTexto} — OCUPADO</option>`
+      );
+    } else {
+      slots.push(
+        `<option value="${hora}:00">✅ ${horaTexto} — DISPONIBLE</option>`
+      );
     }
   }
-}
+
   $('time').innerHTML =
     '<option value="">Selecciona una hora</option>' +
     slots.join('');
 }
-
 $('date').addEventListener('input', cargarHorarios);
 $('date').addEventListener('change', cargarHorarios);
   $('booking').addEventListener('submit',async e=>{
