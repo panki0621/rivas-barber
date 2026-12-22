@@ -510,7 +510,7 @@ $('saveProductButton').addEventListener('click', async () => {
     const path = Date.now() + '-' + safeName;
 
     const { error: uploadError } = await supabase.storage
-      .from('rivas-products.')
+      .from('rivas-products')
       .upload(path, file, { upsert: false });
 
     if (uploadError) {
@@ -526,7 +526,7 @@ $('saveProductButton').addEventListener('click', async () => {
   }
 
   const { error } = await supabase
-  .from('rivas-products')
+  .from('barber_products')
     .insert([{ name, price, image_url }]);
 
   if (error) {
