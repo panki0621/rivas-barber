@@ -495,12 +495,35 @@ async function loadProducts() {
 
 $('saveProductButton').addEventListener('click', async () => {
   const name = $('productName').value.trim();
-  const price = Number($('productPrice').value);
-  const image_url = $('productImage').value.trim();
+  const priceText = $('productPrice').value;
+  const price = Number(priceText);
+  const file = $('productImage').files[0];
 
-  if (!name || $('productPrice').value === '' || !Number.isFinite(price) || price < 0) {
+  if (!name || priceText === '' || !Number.isFinite(price) || price < 0) {
     alert('Escribe el nombre y un precio válido.');
     return;
+  }
+
+  let image_url = '';
+
+  if (file) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const path = Date.now() + '-' + safeName;
+
+    const { error: uploadError } = await supabase.storage
+      .from('rivas-products')
+      .upload(path, file, { upsert: false });
+
+    if (uploadError) {
+      alert('Error subiendo la foto: ' + uploadError.message);
+      return;
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from('rivas-products')
+      .getPublicUrl(path);
+
+    image_url = publicUrlData.publicUrl;
   }
 
   const { error } = await supabase
@@ -508,7 +531,7 @@ $('saveProductButton').addEventListener('click', async () => {
     .insert([{ name, price, image_url }]);
 
   if (error) {
-    alert('Error: ' + error.message);
+    alert('Error guardando producto: ' + error.message);
     return;
   }
 
@@ -516,10 +539,9 @@ $('saveProductButton').addEventListener('click', async () => {
   $('productPrice').value = '';
   $('productImage').value = '';
 
-  alert('Producto guardado.');
+  alert('Producto guardado correctamente.');
   loadProducts();
 });
-
 $('productsList').addEventListener('click', async event => {
   const editId = event.target.dataset.editProduct;
   const deleteId = event.target.dataset.deleteProduct;
