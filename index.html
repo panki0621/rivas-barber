@@ -384,8 +384,8 @@ style="background:linear-gradient(90deg,#087c35,#20b957)">
   <label>Precio ($)</label>
   <input type="number" id="productPrice" min="0" step="0.01" placeholder="Ej. 15.00">
 
-  <label>Foto del producto (URL)</label>
-  <input type="text" id="productImage" placeholder="Enlace de la fotografía">
+  <label>Tomar foto o seleccionar de Imágenes</label>
+  <input type="file" id="productImage" accept="image/*" capture="environment">
 
   <button type="button" id="saveProductButton">GUARDAR PRODUCTO</button>
 
