@@ -452,6 +452,110 @@ style="background:linear-gradient(90deg,#087c35,#20b957)">
   const SUPABASE_ANON_KEY = 'sb_publishable_dbFGIqurku6S8KuE2jr5Kg_thzZUdlh';
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
+  // ADMINISTRAR PRODUCTOS
+$('manageProductsButton').addEventListener('click', () => {
+  $('scheduleEditor').style.display = 'none';
+  $('priceEditor').style.display = 'none';
+  $('servicesEditor').style.display = 'none';
+  $('photosEditor').style.display = 'none';
+  $('adminAgenda').style.display = 'none';
+  $('productsEditor').style.display = 'block';
+  loadProducts();
+});
+
+$('closeProductsButton').addEventListener('click', () => {
+  $('productsEditor').style.display = 'none';
+});
+
+async function loadProducts() {
+  const { data, error } = await supabase
+    .from('barber_products')
+    .select('*')
+    .order('id', { ascending: false });
+
+  if (error) {
+    $('productsList').textContent = 'Error cargando productos: ' + error.message;
+    return;
+  }
+
+  $('productsList').innerHTML = '';
+
+  data.forEach(product => {
+    $('productsList').innerHTML += `
+      <div style="padding:12px;margin:10px 0;background:#101d2d;border-radius:10px">
+        ${product.image_url ? `<img src="${product.image_url}" style="width:100px;border-radius:8px">` : ''}
+        <p><strong>${product.name}</strong></p>
+        <p>$${Number(product.price).toFixed(2)}</p>
+        <button type="button" data-edit-product="${product.id}">EDITAR</button>
+        <button type="button" data-delete-product="${product.id}">ELIMINAR</button>
+      </div>
+    `;
+  });
+}
+
+$('saveProductButton').addEventListener('click', async () => {
+  const name = $('productName').value.trim();
+  const price = Number($('productPrice').value);
+  const image_url = $('productImage').value.trim();
+
+  if (!name || $('productPrice').value === '' || !Number.isFinite(price) || price < 0) {
+    alert('Escribe el nombre y un precio válido.');
+    return;
+  }
+
+  const { error } = await supabase
+    .from('barber_products')
+    .insert([{ name, price, image_url }]);
+
+  if (error) {
+    alert('Error: ' + error.message);
+    return;
+  }
+
+  $('productName').value = '';
+  $('productPrice').value = '';
+  $('productImage').value = '';
+
+  alert('Producto guardado.');
+  loadProducts();
+});
+
+$('productsList').addEventListener('click', async event => {
+  const editId = event.target.dataset.editProduct;
+  const deleteId = event.target.dataset.deleteProduct;
+
+  if (editId) {
+    const name = prompt('Nuevo nombre del producto:');
+    if (name === null || !name.trim()) return;
+
+    const priceText = prompt('Nuevo precio:');
+    if (priceText === null || priceText.trim() === '') return;
+
+    const price = Number(priceText);
+    if (!Number.isFinite(price) || price < 0) {
+      alert('Precio inválido.');
+      return;
+    }
+
+    const { error } = await supabase
+      .from('barber_products')
+      .update({ name: name.trim(), price })
+      .eq('id', editId);
+
+    if (error) alert(error.message);
+    else loadProducts();
+  }
+
+  if (deleteId && confirm('¿Seguro que quieres eliminar este producto?')) {
+    const { error } = await supabase
+      .from('barber_products')
+      .delete()
+      .eq('id', deleteId);
+
+    if (error) alert(error.message);
+    else loadProducts();
+  }
+});
   document.getElementById('manageScheduleButton').addEventListener('click', () => {
   document.getElementById('priceEditor').style.display = 'none';
   document.getElementById('servicesEditor').style.display = 'none';
