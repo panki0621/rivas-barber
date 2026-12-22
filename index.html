@@ -526,7 +526,7 @@ $('saveProductButton').addEventListener('click', async () => {
   }
 
   const { error } = await supabase
-    .from('barber_products')
+  .from('rivas-products')
     .insert([{ name, price, image_url }]);
 
   if (error) {
