@@ -1170,7 +1170,7 @@ if (errorServicios) {
 
       if (c.status === 'Confirmed') {
         confirmados += precio;
-      } else if (c.status !== 'Cancelled') {
+      } else if (c.status !== 'Cancelled' && c.status !== 'NoShow') {
         pendientes += precio;
       }
     });
