@@ -215,6 +215,10 @@
     🛍️ PRODUCTS
   </button>
 </div>
+  <section class="card" id="publicProductsSection" style="display:none">
+  <h2>🛍️ PRODUCTS</h2>
+  <div id="publicProductsList"></div>
+</section>
   <section class="card" id="publicGallerySection" style="display:none">
 
     <h2>📸 GALERÍA RIVAS BARBER</h2>
@@ -472,6 +476,16 @@ $('closeProductsButton').addEventListener('click', () => {
 });
 
 async function loadProducts() {
+  $('viewProductsButton').addEventListener('click', async () => {
+  const section = $('publicProductsSection');
+
+  section.style.display =
+    section.style.display === 'none' ? 'block' : 'none';
+
+  if (section.style.display === 'block') {
+    await loadPublicProducts();
+  }
+});
   const { data, error } = await supabase
     .from('barber_products')
     .select('*')
