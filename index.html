@@ -1130,9 +1130,10 @@ $('agendaSelectedDate').textContent =
   }).toUpperCase();
 
 const totalCitas = data.length;
-const pendientes = data.filter(c => c.status !== 'Confirmed' && c.status !== 'Cancelled').length;
+const pendientes = data.filter(c => c.status !== 'Confirmed' && c.status !== 'Cancelled' && c.status !== 'NoShow').length;
 const confirmadas = data.filter(c => c.status === 'Confirmed').length;
 const canceladas = data.filter(c => c.status === 'Cancelled').length;
+const noShow = data.filter(c => c.status === 'NoShow').length;
 
 $('agendaSummary').innerHTML = `
   <strong>RESUMEN DEL DÍA</strong>
