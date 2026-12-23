@@ -1352,7 +1352,7 @@ for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
   data-id="${escapeHtml(c.id)}" data-status="NoShow">
   🚫 NO SHOW UP
 </button>
-  ${c.status !== 'Cancelled' ? `
+  ${c.status !== 'Cancelled' && c.status !== 'NoShow' ? `
     <button type="button"
       class="paymentButton"
       data-id="${escapeHtml(c.id)}"
