@@ -1584,12 +1584,48 @@ $('manageServicesButton').addEventListener('click', async () => {
       </label>
 
       <button type="button" class="saveService" data-id="${s.id}">GUARDAR SERVICIO</button>
+      <button type="button" class="deleteService" data-id="${s.id}" style="background:linear-gradient(90deg,#a80000,#ed2525)">🗑️ ELIMINAR SERVICIO</button>
     </div>
   `).join('');
 
   $('servicesMessage').textContent = 'Servicios cargados.';
 });
 $('manageServicesList').addEventListener('click', async function(event) {
+
+  const deleteButton = event.target.closest('.deleteService');
+
+  if (deleteButton) {
+    const id = deleteButton.dataset.id;
+
+    if (!id) return;
+
+    if (!confirm('¿Seguro que deseas eliminar este servicio? Esta acción no se puede deshacer.')) return;
+
+    deleteButton.disabled = true;
+    deleteButton.textContent = 'ELIMINANDO...';
+
+    const { data, error } = await supabase
+      .from('barber_services')
+      .delete()
+      .eq('id', id)
+      .select();
+
+    if (error || !data || data.length === 0) {
+      $('servicesMessage').textContent =
+        'No se pudo eliminar: ' + (error?.message || 'No se encontró el servicio o faltan permisos.');
+
+      deleteButton.disabled = false;
+      deleteButton.textContent = '🗑️ ELIMINAR SERVICIO';
+      return;
+    }
+
+    await loadServices();
+
+    $('servicesMessage').textContent = '¡Servicio eliminado correctamente!';
+    $('manageServicesButton').click();
+    return;
+  }
+
   const button = event.target.closest('.saveService');
   if (!button) return;
 
