@@ -1319,10 +1319,12 @@ for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
 
   <span class="statusLabel ${
     c.status === 'Confirmed' ? 'confirmed' :
-    c.status === 'Cancelled' ? 'cancelled' : 'pending'
+    c.status === 'Cancelled' ? 'cancelled' :
+    c.status === 'NoShow' ? 'noshow' : 'pending'
   }">
     ${c.status === 'Confirmed' ? 'CONFIRMADA' :
-      c.status === 'Cancelled' ? 'CANCELADA' : 'PENDIENTE'}
+      c.status === 'Cancelled' ? 'CANCELADA' :
+      c.status === 'NoShow' ? 'NO ASISTIÓ' : 'PENDIENTE'}
   </span>
 
   <details style="margin-top:12px">
