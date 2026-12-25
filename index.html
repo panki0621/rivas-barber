@@ -1480,8 +1480,9 @@ $('savePrices').addEventListener('click', async () => {
   }
 
   $('adminMessage').textContent = 'Acceso correcto. Cargando agenda...';
-    $('adminMenu').style.display = 'block';
-  await loadAdminAppointments();
+$('adminMenu').style.display = 'block';
+startAppointmentsRealtime();
+await loadAdminAppointments();
 });
 
 window.loadAdminAppointments = loadAdminAppointments;
