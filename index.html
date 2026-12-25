@@ -1485,6 +1485,31 @@ $('savePrices').addEventListener('click', async () => {
 });
 
 window.loadAdminAppointments = loadAdminAppointments;
+  let appointmentsRealtimeChannel = null;
+
+function startAppointmentsRealtime() {
+  if (appointmentsRealtimeChannel) return;
+
+  appointmentsRealtimeChannel = supabase
+    .channel('rivas-appointments-realtime')
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'appointments'
+      },
+      () => {
+        if (
+          $('adminAgenda') &&
+          !$('adminAgenda').classList.contains('hidden')
+        ) {
+          loadAdminAppointments();
+        }
+      }
+    )
+    .subscribe();
+}
   $('agendaDate').addEventListener('change', () => {
   loadAdminAppointments();
 });
