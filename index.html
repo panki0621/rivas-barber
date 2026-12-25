@@ -1562,7 +1562,40 @@ $('nextAgendaDay').addEventListener('click', () => {
       }
     }
   }
+  if (newStatus === 'Cancelled' || newStatus === 'NoShow') {
+    const { data: appointment, error: appointmentError } = await supabase
+      .from('appointments')
+      .select('customer_name, customer_email, customer_phone, service_name, appointment_date, appointment_time, notes')
+      .eq('id', appointmentId)
+      .single();
 
+    if (appointmentError) {
+      alert('El estado se actualizó, pero no se pudieron obtener los datos para enviar el correo.');
+    } else {
+      const emailType = newStatus === 'Cancelled'
+        ? 'barber_cancellation'
+        : 'no_show';
+
+      const { error: emailError } = await supabase.functions.invoke('send-emails', {
+        body: {
+          emailType,
+          customerName: appointment.customer_name,
+          customerEmail: appointment.customer_email,
+          customerPhone: appointment.customer_phone,
+          serviceName: appointment.service_name,
+          appointmentDate: appointment.appointment_date,
+          appointmentTime: appointment.appointment_time,
+          notes: appointment.notes
+        }
+      });
+
+      if (emailError) {
+        alert('El estado se actualizó, pero hubo un problema enviando el correo.');
+      } else {
+        alert('Se solicitó el envío del correo al cliente.');
+      }
+    }
+  }
   await loadAdminAppointments();
 });
   // ADMINISTRAR SERVICIOS
