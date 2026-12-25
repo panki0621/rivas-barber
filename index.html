@@ -895,20 +895,17 @@ async function cargarHorarios() {
   }
 
   const [
-    { data: blockedTimes, error: blockedError },
-    { data: appointments, error: appointmentsError }
-  ] = await Promise.all([
-    supabase
-      .from('blocked_times')
-      .select('blocked_time')
-      .eq('blocked_date', val),
+  { data: blockedTimes, error: blockedError },
+  { data: appointments, error: appointmentsError }
+] = await Promise.all([
+  supabase
+    .from('blocked_times')
+    .select('blocked_time')
+    .eq('blocked_date', val),
 
-    supabase
-      .from('appointments')
-.select('appointment_time, service_name')
-      .eq('appointment_date', val)
-    .neq('status', 'Cancelled')
-  ]);
+  supabase
+    .rpc('get_public_appointments_with_services', { p_date: val })
+]);
 
   if (blockedError || appointmentsError) {
     console.error('Error verificando horarios:', {
