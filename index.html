@@ -1088,6 +1088,98 @@ try {
   loadServices();
   loadPublicGallery();
     // PANEL DE ADMINISTRADOR RIVAS BARBER
+  async function cargarIngresos() {
+
+  const hoy = new Date();
+  const fechaHoy = localDateString(hoy);
+
+  // Inicio de semana: lunes
+  const inicioSemana = new Date(hoy);
+  const diaSemana = inicioSemana.getDay();
+  inicioSemana.setDate(
+    inicioSemana.getDate() - (diaSemana === 0 ? 6 : diaSemana - 1)
+  );
+
+  const fechaInicioSemana = localDateString(inicioSemana);
+
+  const inicioMes = hoy.getFullYear() + '-' +
+    String(hoy.getMonth() + 1).padStart(2, '0') + '-01';
+
+  const inicioAno = hoy.getFullYear() + '-01-01';
+  const finAno = hoy.getFullYear() + '-12-31';
+
+  const { data: citas, error } = await supabase
+    .from('appointments')
+    .select('appointment_date, service_name, payment_status, status')
+    .gte('appointment_date', inicioAno)
+    .lte('appointment_date', finAno);
+
+  if (error) {
+    alert('Error cargando ingresos: ' + error.message);
+    return;
+  }
+
+  const { data: servicios, error: errorServicios } = await supabase
+    .from('barber_services')
+    .select('name, price');
+
+  if (errorServicios) {
+    alert('Error cargando precios: ' + errorServicios.message);
+    return;
+  }
+
+  const precios = {};
+
+  servicios.forEach(servicio => {
+    precios[servicio.name] = Number(servicio.price) || 0;
+  });
+
+  let diario = 0;
+  let semanal = 0;
+  let mensual = 0;
+  let anual = 0;
+
+  citas.forEach(cita => {
+
+    if (cita.payment_status !== 'paid') return;
+
+    const estado = (cita.status || '').toLowerCase();
+
+    if (
+      estado.includes('cancel') ||
+      estado.includes('noshow') ||
+      estado.includes('no show')
+    ) return;
+
+    const precio = precios[cita.service_name] || 0;
+    const fecha = cita.appointment_date;
+
+    anual += precio;
+
+    if (fecha === fechaHoy) {
+      diario += precio;
+    }
+
+    if (fecha >= fechaInicioSemana && fecha <= fechaHoy) {
+      semanal += precio;
+    }
+
+    if (fecha >= inicioMes && fecha <= fechaHoy) {
+      mensual += precio;
+    }
+  });
+
+  const formato = cantidad =>
+    cantidad.toLocaleString('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    });
+
+  $('dailyIncome').textContent = formato(diario);
+  $('weeklyIncome').textContent = formato(semanal);
+  $('monthlyIncome').textContent = formato(mensual);
+  $('yearlyIncome').textContent = formato(anual);
+}
 
   async function loadAdminAppointments() {
   const { data: { user } } = await supabase.auth.getUser();
