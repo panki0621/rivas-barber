@@ -1739,6 +1739,47 @@ $('nextAgendaDay').addEventListener('click', () => {
   }
   await loadAdminAppointments();
 });
+  // MARCAR CITA COMO PAGADA
+$('appointmentsList').addEventListener('click', async event => {
+
+  const button = event.target.closest('.paymentButton');
+  if (!button) return;
+
+  const appointmentId = button.dataset.id;
+
+  if (!appointmentId) {
+    alert('No se encontró el ID de la cita.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'GUARDANDO...';
+
+  const { data, error } = await supabase
+    .from('appointments')
+    .update({ payment_status: 'paid' })
+    .eq('id', appointmentId)
+    .select('id, payment_status');
+
+  if (error) {
+    alert('No se pudo marcar como pagada: ' + error.message);
+    button.disabled = false;
+    button.textContent = '💵 MARCAR COMO PAGADA';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    alert('No se confirmó el cambio en Supabase. Verifica los permisos.');
+    button.disabled = false;
+    button.textContent = '💵 MARCAR COMO PAGADA';
+    return;
+  }
+
+  alert('¡Pago registrado correctamente!');
+
+  await loadAdminAppointments();
+
+});
   // ADMINISTRAR SERVICIOS
 $('manageServicesButton').addEventListener('click', async () => {
   $('servicesEditor').style.display = 'block';
