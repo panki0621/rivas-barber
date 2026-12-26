@@ -1465,6 +1465,24 @@ $('savePrices').addEventListener('click', async () => {
     block: 'start'
   });
 });
+  $('incomeButton').addEventListener('click', () => {
+  $('adminMenu').style.display = 'none';
+  $('adminAgenda').style.display = 'none';
+
+  const income = $('incomePanel');
+  income.style.display = 'block';
+
+  income.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+});
+
+$('backFromIncomeButton').addEventListener('click', () => {
+  $('incomePanel').style.display = 'none';
+  $('adminAgenda').style.display = 'none';
+  $('adminMenu').style.display = 'block';
+});
   $('adminLogin').addEventListener('click', async () => {
   const email = $('adminEmail').value.trim();
   const password = $('adminPassword').value;
