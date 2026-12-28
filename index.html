@@ -1508,7 +1508,7 @@ if (errorServicios) {
   }
 }
     const slots = [];
-for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
+for (let mins = aperturaMinutos; mins < cierreMinutos; mins += 30) {
   const hh = String(Math.floor(mins / 60)).padStart(2, '0');
   const mm = String(mins % 60).padStart(2, '0');
   const time = `${hh}:${mm}`;
