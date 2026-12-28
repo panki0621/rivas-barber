@@ -813,6 +813,7 @@ $('date').min = localDateString(today);
 const blockTimeOptions = [];
 
 for (let mins = aperturaMinutos; mins < cierreMinutos; mins += 30) {
+  if (mins + duracionSeleccionada > cierreMinutos) continue;
   const hh = String(Math.floor(mins / 60)).padStart(2, '0');
   const mm = String(mins % 60).padStart(2, '0');
   const h12 = ((Math.floor(mins / 60) + 11) % 12) + 1;
