@@ -324,6 +324,30 @@ style="background:linear-gradient(90deg,#087c35,#20b957)">
   <div id="blockedTimesList"></div>
   <p id="scheduleMessage"></p>
 </div>
+    <div class="card" id="businessHoursEditor" style="display:none;margin-top:20px">
+  <h2>⚙️ CONFIGURAR HORARIO DE TRABAJO</h2>
+
+  <label>Hora de entrada:</label>
+  <input type="time" id="openingTimeInput" value="09:00">
+
+  <label>Hora de salida:</label>
+  <input type="time" id="closingTimeInput" value="19:00">
+
+  <h3>DÍAS LABORABLES</h3>
+
+  <label><input type="checkbox" class="workingDayCheckbox" value="0"> Domingo</label>
+  <label><input type="checkbox" class="workingDayCheckbox" value="1"> Lunes</label>
+  <label><input type="checkbox" class="workingDayCheckbox" value="2" checked> Martes</label>
+  <label><input type="checkbox" class="workingDayCheckbox" value="3" checked> Miércoles</label>
+  <label><input type="checkbox" class="workingDayCheckbox" value="4" checked> Jueves</label>
+  <label><input type="checkbox" class="workingDayCheckbox" value="5" checked> Viernes</label>
+  <label><input type="checkbox" class="workingDayCheckbox" value="6" checked> Sábado</label>
+
+  <button type="button" id="saveBusinessHoursButton">💾 GUARDAR HORARIO</button>
+  <button type="button" id="closeBusinessHoursButton">CERRAR</button>
+
+  <p id="businessHoursMessage"></p>
+</div>
     <div class="card" id="priceEditor" style="display:none">
   <h2>💲 EDITAR PRECIOS</h2>
 
