@@ -1027,7 +1027,7 @@ if (errorBloqueoDia || bloqueoDia) {
   return;
 }
     btn.disabled=true;btn.textContent='ENVIANDO...';
-    const phoneDigits = $('customerPhone').value.replace(/\D/g, '');
+    const phoneDigits = $('phone').value.replace(/\D/g, '');
 
 const { data: blockedCustomer, error: blockedError } = await supabase
   .from('barber_customers')
