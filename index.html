@@ -2177,6 +2177,98 @@ $('uploadPhotosButton').addEventListener('click', async () => {
   await loadGalleryPhotos();
   await loadPublicGallery();
 });
+  // ===== CLIENTES: BÚSQUEDA E HISTORIAL =====
+
+$('manageCustomersButton').addEventListener('click', () => {
+  $('adminMenu').style.display = 'none';
+  $('incomePanel').style.display = 'none';
+  $('adminAgenda').style.display = 'none';
+  $('customersPanel').style.display = 'block';
+  $('customerPhoneSearch').value = '';
+  $('customersList').innerHTML = '<p>Escribe el teléfono del cliente.</p>';
+  $('customersPanel').scrollIntoView({ behavior: 'smooth' });
+  $('customerPhoneSearch').focus();
+});
+
+$('backFromCustomersButton').addEventListener('click', () => {
+  $('customersPanel').style.display = 'none';
+  $('adminMenu').style.display = 'block';
+});
+
+let customerSearchNumber = 0;
+
+$('customerPhoneSearch').addEventListener('input', async (e) => {
+  const digits = e.target.value.replace(/\D/g, '');
+  const list = $('customersList');
+  const searchNumber = ++customerSearchNumber;
+
+  if (digits.length < 4) {
+    list.innerHTML = '<p>Escribe al menos 4 números.</p>';
+    return;
+  }
+
+  list.innerHTML = '<p>Buscando clientes...</p>';
+
+  const { data: customers, error } = await supabase
+    .from('barber_customers')
+    .select('id, customer_name, customer_phone, customer_email, blocked')
+    .ilike('customer_phone', `%${digits}%`);
+
+  if (searchNumber !== customerSearchNumber) return;
+
+  if (error) {
+    list.innerHTML = '<p>Error buscando clientes.</p>';
+    console.error(error);
+    return;
+  }
+
+  if (!customers || customers.length === 0) {
+    list.innerHTML = '<p>No se encontraron clientes.</p>';
+    return;
+  }
+
+  const { data: appointments, error: historyError } = await supabase
+    .from('appointments')
+    .select('customer_name, customer_phone, service_name, appointment_date, appointment_time, status, payment_status')
+    .order('appointment_date', { ascending: false });
+
+  if (searchNumber !== customerSearchNumber) return;
+
+  if (historyError) {
+    list.innerHTML = '<p>Error cargando el historial.</p>';
+    console.error(historyError);
+    return;
+  }
+
+  list.innerHTML = customers.map(customer => {
+    const phone = String(customer.customer_phone || '').replace(/\D/g, '');
+
+    const history = (appointments || []).filter(a =>
+      String(a.customer_phone || '').replace(/\D/g, '') === phone
+    );
+
+    return `
+      <div class="card" style="margin-top:15px;">
+        <h3>${escapeHtml(customer.customer_name)}</h3>
+        <p>📞 ${escapeHtml(customer.customer_phone)}</p>
+        <p>📧 ${escapeHtml(customer.customer_email || 'No tiene email')}</p>
+        <p>Estado: ${customer.blocked ? '🔴 BLOQUEADO' : '🟢 ACTIVO'}</p>
+        <hr>
+        <h3>📋 HISTORIAL DE VISITAS (${history.length})</h3>
+
+        ${history.length ? history.map(a => `
+          <div style="padding:10px 0;border-bottom:1px solid #444;">
+            <p>📅 ${escapeHtml(a.appointment_date || '')}</p>
+            <p>🕒 ${escapeHtml(a.appointment_time || '')}</p>
+            <p>✂️ ${escapeHtml(a.service_name || '')}</p>
+            <p>Estado: ${escapeHtml(a.status || 'Pendiente')}</p>
+            <p>Pago: ${escapeHtml(a.payment_status || 'Pendiente')}</p>
+          </div>
+        `).join('') : '<p>No hay visitas registradas.</p>'}
+      </div>
+    `;
+  }).join('');
+});
 </script>
 </body>
 </html>
