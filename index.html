@@ -1029,14 +1029,14 @@ if (errorBloqueoDia || bloqueoDia) {
     btn.disabled=true;btn.textContent='ENVIANDO...';
     const phoneDigits = $('phone').value.replace(/\D/g, '');
 
-const { data: blockedCustomer, error: blockedError } = await supabase
+const { data: blockedCustomer, error: customerBlockError } = await supabase
   .from('barber_customers')
   .select('id')
   .eq('customer_phone', phoneDigits)
   .eq('blocked', true)
   .maybeSingle();
 
-if (blockedError) {
+if (customerBlockError) {
   alert('No se pudo verificar el teléfono. Intenta nuevamente.');
   return;
 }
