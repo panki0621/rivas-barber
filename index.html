@@ -2253,6 +2253,13 @@ $('customerPhoneSearch').addEventListener('input', async (e) => {
         <p>📞 ${escapeHtml(customer.customer_phone)}</p>
         <p>📧 ${escapeHtml(customer.customer_email || 'No tiene email')}</p>
         <p>Estado: ${customer.blocked ? '🔴 BLOQUEADO' : '🟢 ACTIVO'}</p>
+
+<button type="button"
+  class="customerBlockButton"
+  data-id="${customer.id}"
+  data-blocked="${customer.blocked}">
+  ${customer.blocked ? '🔓 DESBLOQUEAR' : '🔒 BLOQUEAR CLIENTE'}
+</button>
         <hr>
         <h3>📋 HISTORIAL DE VISITAS (${history.length})</h3>
 
