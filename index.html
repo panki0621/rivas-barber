@@ -1507,6 +1507,22 @@ if (errorServicios) {
     );
   }
 }
+    const { data: horarioAgenda, error: errorHorarioAgenda } = await supabase
+  .from('barber_schedule')
+  .select('opening_time, closing_time')
+  .eq('id', 1)
+  .single();
+
+if (errorHorarioAgenda || !horarioAgenda) {
+  $('appointmentsList').textContent = 'No se pudo cargar el horario de trabajo.';
+  return;
+}
+
+const [entradaH, entradaM] = horarioAgenda.opening_time.slice(0, 5).split(':').map(Number);
+const [salidaH, salidaM] = horarioAgenda.closing_time.slice(0, 5).split(':').map(Number);
+
+const aperturaMinutos = entradaH * 60 + entradaM;
+const cierreMinutos = salidaH * 60 + salidaM;
     const slots = [];
 for (let mins = aperturaMinutos; mins < cierreMinutos; mins += 30) {
   const hh = String(Math.floor(mins / 60)).padStart(2, '0');
