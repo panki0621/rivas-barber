@@ -924,11 +924,32 @@ async function cargarHorarios() {
 
   const d = new Date(val + 'T12:00:00');
 
-  if (d.getDay() === 0 || d.getDay() === 1) {
-    $('time').innerHTML =
-      '<option value="">Cerrado ese día</option>';
-    return;
-  }
+  const { data: horario, error: errorHorario } = await supabase
+  .from('barber_schedule')
+  .select('opening_time, closing_time, working_days')
+  .eq('id', 1)
+  .single();
+
+if (errorHorario || !horario) {
+  $('time').innerHTML =
+    '<option value="">No se pudo cargar el horario</option>';
+  return;
+}
+
+if (!horario.working_days.includes(d.getDay())) {
+  $('time').innerHTML =
+    '<option value="">Cerrado ese día</option>';
+  return;
+}
+
+const horaEntrada = horario.opening_time.slice(0, 5);
+const horaSalida = horario.closing_time.slice(0, 5);
+
+const [entradaH, entradaM] = horaEntrada.split(':').map(Number);
+const [salidaH, salidaM] = horaSalida.split(':').map(Number);
+
+const aperturaMinutos = entradaH * 60 + entradaM;
+const cierreMinutos = salidaH * 60 + salidaM;
 
   const { data: diaBloqueado, error: errorDia } = await supabase
     .from('blocked_times')
