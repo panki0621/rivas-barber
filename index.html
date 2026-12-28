@@ -1027,6 +1027,24 @@ if (errorBloqueoDia || bloqueoDia) {
   return;
 }
     btn.disabled=true;btn.textContent='ENVIANDO...';
+    const phoneDigits = $('customerPhone').value.replace(/\D/g, '');
+
+const { data: blockedCustomer, error: blockedError } = await supabase
+  .from('barber_customers')
+  .select('id')
+  .eq('customer_phone', phoneDigits)
+  .eq('blocked', true)
+  .maybeSingle();
+
+if (blockedError) {
+  alert('No se pudo verificar el teléfono. Intenta nuevamente.');
+  return;
+}
+
+if (blockedCustomer) {
+  alert('🚫 No puedes realizar reservas. Comunícate con RIVAS BARBER.');
+  return;
+}
     const payload={
       customer_name:$('name').value.trim(),
       customer_phone:$('phone').value.trim(),
