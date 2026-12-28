@@ -1062,8 +1062,42 @@ $('date').addEventListener('change', cargarHorarios);
     if(!selected){show('Selecciona un servicio.','err');return;}
     const date=$('date').value, time=$('time').value;
     if(!date || !time){show('Selecciona una fecha y una hora disponibles dentro del horario.','err');return;}
-    const day=new Date(date+'T12:00:00').getDay();
-    if(day===0||day===1){show('RIVAS BARBER está cerrado domingo y lunes.','err');return;}
+    const day = new Date(date + 'T12:00:00').getDay();
+
+const { data: horarioReserva, error: errorHorarioReserva } = await supabase
+  .from('barber_schedule')
+  .select('opening_time, closing_time, working_days')
+  .eq('id', 1)
+  .single();
+
+if (errorHorarioReserva || !horarioReserva) {
+  show('No se pudo verificar el horario de trabajo.', 'err');
+  return;
+}
+
+if (!horarioReserva.working_days.includes(day)) {
+  show('RIVAS BARBER está cerrado ese día.', 'err');
+  return;
+}
+
+const minutosInicio = Number(time.slice(0, 2)) * 60 +
+  Number(time.slice(3, 5));
+
+const minutosApertura =
+  Number(horarioReserva.opening_time.slice(0, 2)) * 60 +
+  Number(horarioReserva.opening_time.slice(3, 5));
+
+const minutosCierre =
+  Number(horarioReserva.closing_time.slice(0, 2)) * 60 +
+  Number(horarioReserva.closing_time.slice(3, 5));
+
+if (
+  minutosInicio < minutosApertura ||
+  minutosInicio + Number(selected.duration_minutes || 30) > minutosCierre
+) {
+  show('La hora seleccionada está fuera del horario de trabajo.', 'err');
+  return;
+}
     const { data: bloqueoDia, error: errorBloqueoDia } = await supabase
   .from('blocked_times')
   .select('id')
