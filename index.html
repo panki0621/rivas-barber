@@ -2276,6 +2276,45 @@ $('customerPhoneSearch').addEventListener('input', async (e) => {
     `;
   }).join('');
 });
+  // ===== BLOQUEAR Y DESBLOQUEAR CLIENTES =====
+
+$('customersList').addEventListener('click', async (e) => {
+  const button = e.target.closest('.customerBlockButton');
+  if (!button) return;
+
+  const customerId = button.dataset.id;
+  const currentlyBlocked = button.dataset.blocked === 'true';
+
+  const action = currentlyBlocked ? 'desbloquear' : 'bloquear';
+
+  if (!confirm(`¿Seguro que deseas ${action} este cliente?`)) return;
+
+  button.disabled = true;
+  button.textContent = 'PROCESANDO...';
+
+  const { error } = await supabase
+    .from('barber_customers')
+    .update({ blocked: !currentlyBlocked })
+    .eq('id', customerId);
+
+  if (error) {
+    alert('No se pudo actualizar el cliente.');
+    console.error(error);
+    button.disabled = false;
+    button.textContent = currentlyBlocked
+      ? '🔓 DESBLOQUEAR'
+      : '🔒 BLOQUEAR CLIENTE';
+    return;
+  }
+
+  alert(currentlyBlocked
+    ? 'Cliente desbloqueado.'
+    : 'Cliente bloqueado.');
+
+  $('customerPhoneSearch').dispatchEvent(
+    new Event('input', { bubbles: true })
+  );
+});
 </script>
 </body>
 </html>
