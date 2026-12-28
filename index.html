@@ -2363,6 +2363,82 @@ $('customersList').addEventListener('click', async (e) => {
     new Event('input', { bubbles: true })
   );
 });
+  // CONFIGURAR HORARIO DE TRABAJO
+const businessHoursButton = $('businessHoursButton');
+const businessHoursEditor = $('businessHoursEditor');
+
+businessHoursButton.addEventListener('click', async () => {
+  $('scheduleEditor').style.display = 'none';
+  $('priceEditor').style.display = 'none';
+  $('servicesEditor').style.display = 'none';
+  $('adminAgenda').style.display = 'none';
+
+  businessHoursEditor.style.display = 'block';
+  $('businessHoursMessage').textContent = 'Cargando horario...';
+
+  const { data, error } = await supabase
+    .from('barber_schedule')
+    .select('opening_time, closing_time, working_days')
+    .eq('id', 1)
+    .single();
+
+  if (error) {
+    $('businessHoursMessage').textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  $('openingTimeInput').value = data.opening_time.slice(0, 5);
+  $('closingTimeInput').value = data.closing_time.slice(0, 5);
+
+  document.querySelectorAll('.workingDayCheckbox').forEach(check => {
+    check.checked = data.working_days.includes(Number(check.value));
+  });
+
+  $('businessHoursMessage').textContent = '';
+});
+
+$('closeBusinessHoursButton').addEventListener('click', () => {
+  businessHoursEditor.style.display = 'none';
+});
+
+$('saveBusinessHoursButton').addEventListener('click', async () => {
+  const opening = $('openingTimeInput').value;
+  const closing = $('closingTimeInput').value;
+
+  const days = Array.from(
+    document.querySelectorAll('.workingDayCheckbox:checked')
+  ).map(check => Number(check.value));
+
+  if (!opening || !closing || opening >= closing) {
+    $('businessHoursMessage').textContent =
+      'Verifica las horas de entrada y salida.';
+    return;
+  }
+
+  if (days.length === 0) {
+    $('businessHoursMessage').textContent =
+      'Selecciona al menos un día laborable.';
+    return;
+  }
+
+  const { error } = await supabase
+    .from('barber_schedule')
+    .update({
+      opening_time: opening,
+      closing_time: closing,
+      working_days: days,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', 1);
+
+  if (error) {
+    $('businessHoursMessage').textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  $('businessHoursMessage').textContent =
+    '¡HORARIO GUARDADO CORRECTAMENTE!';
+});
 </script>
 </body>
 </html>
