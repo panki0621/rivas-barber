@@ -2318,7 +2318,6 @@ async function loadCustomers() {
   allCustomers = customers || [];
   showCustomers(allCustomers);
 }
-
 function showCustomers(customers) {
   const list = $('customersList');
 
@@ -2329,10 +2328,16 @@ function showCustomers(customers) {
 
   list.innerHTML = customers.map(customer => `
     <div class="card" style="margin-top:15px;">
-      <h3>${escapeHtml(customer.customer_name)}</h3>
-      <p>📞 ${escapeHtml(customer.customer_phone)}</p>
-      <p>📧 ${escapeHtml(customer.customer_email || 'No tiene email')}</p>
-      <p>Estado: ${customer.blocked ? '🔴 BLOQUEADO' : '🟢 ACTIVO'}</p>
+      <button type="button"
+        class="customerSelectButton"
+        data-id="${customer.id}"
+        style="width:100%;text-align:left;">
+        <h3>${escapeHtml(customer.customer_name)}</h3>
+        <p>📞 ${escapeHtml(customer.customer_phone)}</p>
+        <p>📧 ${escapeHtml(customer.customer_email || 'No tiene email')}</p>
+        <p>${customer.blocked ? '🔴 BLOQUEADO' : '🟢 ACTIVO'}</p>
+        <p>👤 VER PERFIL E HISTORIAL</p>
+      </button>
 
       <button type="button"
         class="customerBlockButton"
