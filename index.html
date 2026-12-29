@@ -2380,6 +2380,66 @@ $('customerPhoneSearch').addEventListener('input', (e) => {
 
   showCustomers(filtered);
 });
+  $('customersList').addEventListener('click', async (e) => {
+  const button = e.target.closest('.customerSelectButton');
+  if (!button) return;
+
+  const customer = allCustomers.find(c =>
+    String(c.id) === button.dataset.id
+  );
+
+  if (!customer) return;
+
+  const profile = $('customerProfile');
+  const list = $('customersList');
+
+  list.style.display = 'none';
+  profile.style.display = 'block';
+  profile.innerHTML = '<p>Cargando historial...</p>';
+
+  const phone = String(customer.customer_phone || '').replace(/\D/g, '');
+
+  const { data: appointments, error } = await supabase
+    .from('appointments')
+    .select('customer_name, customer_phone, service_name, appointment_date, appointment_time, status, payment_status')
+    .order('appointment_date', { ascending: false });
+
+  if (error) {
+    profile.innerHTML = '<p>Error cargando el historial.</p>';
+    console.error(error);
+    return;
+  }
+
+  const history = (appointments || []).filter(a =>
+    String(a.customer_phone || '').replace(/\D/g, '') === phone
+  );
+
+  profile.innerHTML = `
+    <div class="card">
+      <button type="button" id="backToCustomersList">← VOLVER A CLIENTES</button>
+      <h2>${escapeHtml(customer.customer_name)}</h2>
+      <p>📞 ${escapeHtml(customer.customer_phone)}</p>
+      <p>📧 ${escapeHtml(customer.customer_email || 'No tiene email')}</p>
+      <p>Estado: ${customer.blocked ? '🔴 BLOQUEADO' : '🟢 ACTIVO'}</p>
+      <hr>
+      <h3>📋 HISTORIAL DE VISITAS (${history.length})</h3>
+      ${history.length ? history.map(a => `
+        <div style="padding:10px 0;border-bottom:1px solid #444;">
+          <p>📅 ${escapeHtml(a.appointment_date || '')}</p>
+          <p>🕒 ${escapeHtml(a.appointment_time || '')}</p>
+          <p>✂️ ${escapeHtml(a.service_name || '')}</p>
+          <p>Estado: ${escapeHtml(a.status || 'Pendiente')}</p>
+          <p>Pago: ${escapeHtml(a.payment_status || 'Pendiente')}</p>
+        </div>
+      `).join('') : '<p>No hay visitas registradas.</p>'}
+    </div>
+  `;
+
+  $('backToCustomersList').addEventListener('click', () => {
+    profile.style.display = 'none';
+    list.style.display = 'block';
+  });
+});
   // ===== BLOQUEAR Y DESBLOQUEAR CLIENTES =====
 
 $('customersList').addEventListener('click', async (e) => {
