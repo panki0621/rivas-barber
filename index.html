@@ -1992,6 +1992,7 @@ if (deleteButton) {
 
   return;
 }
+  const button = event.target.closest('.saveService');
   if (!button) return;
 
   const card = button.closest('.service');
