@@ -2535,7 +2535,40 @@ businessHoursButton.addEventListener('click', async () => {
 $('closeBusinessHoursButton').addEventListener('click', () => {
   businessHoursEditor.style.display = 'none';
 });
+  async function actualizarHorarioPrincipal() {
+  const { data, error } = await supabase
+    .from('barber_schedule')
+    .select('opening_time, closing_time, working_days')
+    .eq('id', 1)
+    .single();
 
+  if (error || !data) return;
+
+  const nombresDias = [
+    'domingo', 'lunes', 'martes', 'miércoles',
+    'jueves', 'viernes', 'sábado'
+  ];
+
+  const dias = data.working_days
+    .map(dia => nombresDias[dia])
+    .filter(Boolean);
+
+  const formatoHora = hora => {
+    const [h, m] = hora.split(':');
+    const fecha = new Date();
+    fecha.setHours(Number(h), Number(m));
+    return fecha.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit'
+    });
+  };
+
+  $('publicBusinessHours').innerHTML =
+    dias.join(', ') + ' · ' +
+    formatoHora(data.opening_time) + ' – ' +
+    formatoHora(data.closing_time);
+}
+actualizarHorarioPrincipal();
 $('saveBusinessHoursButton').addEventListener('click', async () => {
   const opening = $('openingTimeInput').value;
   const closing = $('closingTimeInput').value;
