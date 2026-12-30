@@ -791,6 +791,7 @@ $('openDayButton').addEventListener('click', async () => {
     msg.textContent = '¡Contraseña actualizada correctamente!';
   });
   const money = n => '$' + Number(n).toFixed(2);
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function displayServiceName(name) {
   const key = String(name).trim().toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
