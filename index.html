@@ -1408,10 +1408,10 @@ if (errorServicios) {
 
   const precios = {};
 
-  serviciosIngresos.forEach(s => {
-    precios[s.name.trim().toLowerCase()] = Number(s.price) || 0;
+  servicios.forEach(servicio => {
+    precios[servicio.name.trim().toLowerCase()] =
+      Number(servicio.price) || 0;
   });
-
   function calcularIngresos(citas) {
     let confirmados = 0;
     let pendientes = 0;
