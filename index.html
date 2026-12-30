@@ -1636,7 +1636,7 @@ $('editPricesButton').addEventListener('click', () => {
 
   $('priceList').innerHTML = services.map(s => `
     <div class="service" style="margin-bottom:12px">
-      <strong>${escapeHtml(s.name)}</strong>
+      <strong>${escapeHtml(displayServiceName(s.name))}</strong>
 
       <label>Nuevo precio ($)</label>
 
