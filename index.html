@@ -791,34 +791,45 @@ $('openDayButton').addEventListener('click', async () => {
     msg.textContent = '¡Contraseña actualizada correctamente!';
   });
   const money = n => '$' + Number(n).toFixed(2);
-  async function loadServices(){
-    const {data,error} = await supabase.from('barber_services')
-      .select('id,name,price,duration_minutes').eq('active',true).order('name');
-    services = (!error && data && data.length) ? data : fallbackServices;
-    $('services').innerHTML = services.map(s =>
-      `<div class="service"><strong>${escapeHtml(s.name)}</strong><small>${s.duration_minutes ? s.duration_minutes+' min' : 'Duración por confirmar'}</small><div class="price">${money(s.price)}${String(s.name).toLowerCase().includes('diseñ') ? ' en adelante' : ''}</div></div>`
-    ).join('');
-    $('service').innerHTML = '<option value="">Selecciona un servicio</option>' + services.map((s,i)=>
-      `<option value="${i}">${escapeHtml(s.name)} — ${money(s.price)}${String(s.name).toLowerCase().includes('diseñ')?' en adelante':''}</option>`
-    ).join('');
-  }
-  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function localDateString(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
-  const today = new Date();
-$('date').min = localDateString(today);
-  $('blockDate').min = localDateString(today);
+  function displayServiceName(name) {
+  const key = String(name).trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-const blockTimeOptions = [];
+  const nombres = {
+    'barba': 'Barba (Beard)',
+    'beard': 'Barba (Beard)',
+    'barbar': 'Barba (Beard)',
+    'corte regular': 'Corte regular (Regular Cut)',
+    'regular cut': 'Corte regular (Regular Cut)',
+    'corte + barba': 'Corte + barba (Haircut + Beard)',
+    'haircut + beard': 'Corte + barba (Haircut + Beard)',
+    'cejas': 'Cejas (Eyebrows)',
+    'eyebrows': 'Cejas (Eyebrows)',
+    'diseno': 'Diseño (Designs)',
+    'designs': 'Diseño (Designs)',
+    'ninos': 'Niños (Kids Cut)',
+    'kids cut': 'Niños (Kids Cut)',
+    'cerquillo': 'Cerquillo (Edge Up)',
+    'edge up': 'Cerquillo (Edge Up)',
+    'shampoo': 'Shampoo (Shampoo)'
+  };
 
-for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
-  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
-  const mm = String(mins % 60).padStart(2, '0');
-  const h12 = ((Math.floor(mins / 60) + 11) % 12) + 1;
-  const ampm = mins < 720 ? 'AM' : 'PM';
+  return nombres[key] || name;
+}
 
-  blockTimeOptions.push(
-    `<option value="${hh}:${mm}:00">${h12}:${mm} ${ampm}</option>`
-  );
+async function loadServices(){
+  const {data,error} = await supabase.from('barber_services')
+    .select('id,name,price,duration_minutes').eq('active',true).order('name');
+
+  services = (!error && data && data.length) ? data : fallbackServices;
+
+  $('services').innerHTML = services.map(s =>
+    `<div class="service"><strong>${escapeHtml(displayServiceName(s.name))}</strong><small>${s.duration_minutes ? s.duration_minutes+' min' : 'Duración por confirmar'}</small><div class="price">${money(s.price)}${String(s.name).toLowerCase().includes('diseñ') ? ' en adelante' : ''}</div></div>`
+  ).join('');
+
+  $('service').innerHTML = '<option value="">Selecciona un servicio</option>' + services.map((s,i)=>
+    `<option value="${i}">${escapeHtml(displayServiceName(s.name))} — ${money(s.price)}${String(s.name).toLowerCase().includes('diseñ')?' en adelante':''}</option>`
+  ).join('');
 }
 
 $('blockTime').innerHTML =
