@@ -1520,7 +1520,7 @@ if (errorServicios) {
       calcularIngresos(citasMes || [])
     );
   }
-
+}
         const { data: horarioAgenda, error: errorHorarioAgenda } = await supabase
   .from('barber_schedule')
   .select('opening_time, closing_time')
