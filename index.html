@@ -1269,7 +1269,7 @@ try {
   }
 const precios = {};
 servicios.forEach(servicio => {
-    precios[servicio.name] = Number(servicio.price) || 0;
+    precios[String(servicio.name).trim().toLowerCase()] = Number(servicio.price) || 0;
   });
 
   let diario = 0;
