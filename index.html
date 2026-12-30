@@ -1268,7 +1268,7 @@ try {
     return;
   }
 const precios = {};
-serviciosIngresos.forEach(servicio => {
+servicios.forEach(servicio => {
     precios[servicio.name] = Number(servicio.price) || 0;
   });
 
@@ -1402,10 +1402,38 @@ if (errorServicios) {
   $('agendaRevenueSummary').textContent =
     'No se pudieron cargar los precios.';
 } else {
+  
+  if (errorServicios) {
+    alert('Error cargando precios: ' + errorServicios.message);
+    return;
+  }
+const precios = {};
+servicios.forEach(servicio => {
+    precios[servicio.name] = Number(servicio.price) || 0;
+  });
 
-  const precios = {};
+  let diario = 0;
+  let semanal = 0;
+  let mensual = 0;
+  let anual = 0;
 
-  servicios.forEach(servicio => {
+  citas.forEach(cita => {
+
+    if (cita.payment_status !== 'paid') return;
+
+    const estado = (cita.status || '').toLowerCase();
+
+    if (
+      estado.includes('cancel') ||
+      estado.includes('noshow') ||
+      estado.includes('no show')
+    ) return;
+const nombreServicio = (cita.service_name || '').trim().toLowerCase();
+
+const precio = precios[nombreServicio] ?? 0;
+
+const fecha = cita.appointment_date;
+
     precios[servicio.name.trim().toLowerCase()] =
       Number(servicio.price) || 0;
   });
