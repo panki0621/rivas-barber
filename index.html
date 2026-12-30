@@ -1267,9 +1267,8 @@ try {
     alert('Error cargando precios: ' + errorServicios.message);
     return;
   }
-
-  const precios = {};
-serviciosIngresos.forEach(servicio => {
+const precios = {};
+servicios.forEach(servicio => {
     precios[servicio.name] = Number(servicio.price) || 0;
   });
 
