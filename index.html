@@ -831,7 +831,18 @@ async function loadServices(){
     `<option value="${i}">${escapeHtml(displayServiceName(s.name))} — ${money(s.price)}${String(s.name).toLowerCase().includes('diseñ')?' en adelante':''}</option>`
   ).join('');
 }
+const blockTimeOptions = [];
 
+for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  const h12 = ((Math.floor(mins / 60) + 11) % 12) + 1;
+  const ampm = mins < 720 ? 'AM' : 'PM';
+
+  blockTimeOptions.push(
+    `<option value="${hh}:${mm}:00">${h12}:${mm} ${ampm}</option>`
+  );
+}
 $('blockTime').innerHTML =
   '<option value="">Selecciona una hora</option>' +
   blockTimeOptions.join('');
