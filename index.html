@@ -831,6 +831,7 @@ async function loadServices(){
     `<option value="${i}">${escapeHtml(displayServiceName(s.name))} — ${money(s.price)}${String(s.name).toLowerCase().includes('diseñ')?' en adelante':''}</option>`
   ).join('');
 }
+  function localDateString(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
 const blockTimeOptions = [];
 
 for (let mins = 9 * 60; mins < 19 * 60; mins += 30) {
