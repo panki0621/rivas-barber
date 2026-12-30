@@ -535,16 +535,6 @@ $('closeProductsButton').addEventListener('click', () => {
 });
 
 async function loadProducts() {
-  $('viewProductsButton').addEventListener('click', async () => {
-  const section = $('publicProductsSection');
-
-  section.style.display =
-    section.style.display === 'none' ? 'block' : 'none';
-
-  if (section.style.display === 'block') {
-    await loadPublicProducts();
-  }
-});
   const { data, error } = await supabase
     .from('barber_products')
     .select('*')
@@ -569,6 +559,16 @@ async function loadProducts() {
     `;
   });
 }
+  $('viewProductsButton').addEventListener('click', async () => {
+  const section = $('publicProductsSection');
+
+  section.style.display =
+    section.style.display === 'none' ? 'block' : 'none';
+
+  if (section.style.display === 'block') {
+    await loadPublicProducts();
+  }
+});
   async function loadPublicProducts() {
   const { data, error } = await supabase
     .from('barber_products')
