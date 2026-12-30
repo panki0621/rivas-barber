@@ -1392,7 +1392,7 @@ $('agendaSummary').innerHTML = `
     <span style="color:#b58cff">🚫 NO ASISTIÓ: ${noShow}</span>
   </div>
 `;
-// RESUMEN FINANCIERO DIARIO, SEMANAL Y MENSUAL
+    // RESUMEN FINANCIERO DIARIO, SEMANAL Y MENSUAL
 
 const { data: serviciosIngresos, error: errorServicios } = await supabase
   .from('barber_services')
@@ -1402,41 +1402,14 @@ if (errorServicios) {
   $('agendaRevenueSummary').textContent =
     'No se pudieron cargar los precios.';
 } else {
-  
-  if (errorServicios) {
-    alert('Error cargando precios: ' + errorServicios.message);
-    return;
-  }
-const precios = {};
-servicios.forEach(servicio => {
-    precios[servicio.name] = Number(servicio.price) || 0;
-  });
 
-  let diario = 0;
-  let semanal = 0;
-  let mensual = 0;
-  let anual = 0;
+  const precios = {};
 
-  citas.forEach(cita => {
-
-    if (cita.payment_status !== 'paid') return;
-
-    const estado = (cita.status || '').toLowerCase();
-
-    if (
-      estado.includes('cancel') ||
-      estado.includes('noshow') ||
-      estado.includes('no show')
-    ) return;
-const nombreServicio = (cita.service_name || '').trim().toLowerCase();
-
-const precio = precios[nombreServicio] ?? 0;
-
-const fecha = cita.appointment_date;
-
+  serviciosIngresos.forEach(servicio => {
     precios[servicio.name.trim().toLowerCase()] =
       Number(servicio.price) || 0;
   });
+
   function calcularIngresos(citas) {
     let confirmados = 0;
     let pendientes = 0;
@@ -1484,22 +1457,16 @@ const fecha = cita.appointment_date;
     `;
   }
 
-  // INGRESOS DEL DÍA
-
   mostrarIngresos(
     'agendaRevenueSummary',
     '💰 INGRESOS DEL DÍA',
     calcularIngresos(data)
   );
 
-  // FECHAS DE LA SEMANA COMERCIAL (MARTES A SÁBADO)
-
   const fechaSeleccionada = new Date(selectedDate + 'T12:00:00');
 
   const inicioSemana = new Date(fechaSeleccionada);
-
   const diferencia = (fechaSeleccionada.getDay() + 5) % 7;
-
   inicioSemana.setDate(inicioSemana.getDate() - diferencia);
 
   const finSemana = new Date(inicioSemana);
@@ -1507,8 +1474,6 @@ const fecha = cita.appointment_date;
 
   const fechaInicioSemana = localDateString(inicioSemana);
   const fechaFinSemana = localDateString(finSemana);
-
-  // CONSULTAR CITAS DE LA SEMANA
 
   const { data: citasSemana, error: errorSemana } = await supabase
     .from('appointments')
@@ -1527,8 +1492,6 @@ const fecha = cita.appointment_date;
     );
   }
 
-  // FECHAS DEL MES
-
   const inicioMes = new Date(
     fechaSeleccionada.getFullYear(),
     fechaSeleccionada.getMonth(),
@@ -1541,9 +1504,7 @@ const fecha = cita.appointment_date;
     0
   );
 
-  // CONSULTAR CITAS DEL MES
-
-  const { data: citasMes, errorMes } = await supabase
+  const { data: citasMes, error: errorMes } = await supabase
     .from('appointments')
     .select('service_name,status,appointment_date')
     .gte('appointment_date', localDateString(inicioMes))
@@ -1560,7 +1521,8 @@ const fecha = cita.appointment_date;
     );
   }
 }
-    const { data: horarioAgenda, error: errorHorarioAgenda } = await supabase
+
+        const { data: horarioAgenda, error: errorHorarioAgenda } = await supabase
   .from('barber_schedule')
   .select('opening_time, closing_time')
   .eq('id', 1)
