@@ -1569,7 +1569,7 @@ for (let mins = aperturaMinutos; mins < cierreMinutos; mins += 30) {
 
   <strong>${escapeHtml(c.customer_name || '')}</strong>
 
-  <p>💈 ${escapeHtml(c.service_name || '')}</p>
+  <p>💈 ${escapeHtml(displayServiceName(c.service_name || ''))}</p>
 
   <span class="statusLabel ${
     c.status === 'Confirmed' ? 'confirmed' :
