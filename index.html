@@ -1267,7 +1267,10 @@ try {
       estado.includes('no show')
     ) return;
 
-    const precio = precios[cita.service_name] || 0;
+const nombreServicio = (cita.service_name || '').trim().toLowerCase();
+
+const precio = precios[cita.service_name] ??
+  (nombreServicio === 'barba' || nombreServicio === 'beard' ? 20 : 0);
     const fecha = cita.appointment_date;
 
     anual += precio;
